@@ -25,6 +25,7 @@
 :root[data-theme="dark"]{color-scheme:dark; --ink:#FFFFFF; --ink-2:#BDBDBD; --mute:#8A8A8A; --page:#111111; --card:#1C1C1C; --bg:#262626; --line:#2A2A2A; --line-2:#2A2A2A;
   --sh-float:0 0 0 1px #2A2A2A,0 12px 32px rgba(0,0,0,.4)}
 *{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
 body{font-family:var(--brand-font);background:var(--page);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
 button,input,textarea{font:inherit;color:inherit}
@@ -73,7 +74,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .zoom{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px}
 .zoom input{flex:1;min-width:0;accent-color:var(--green)}
 .fields{display:flex;flex-direction:column;gap:14px;min-width:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:280px;overflow-y:auto;padding:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;padding:2px}
 .grid button{aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:var(--bg);position:relative}
 .grid img{width:100%;height:100%;object-fit:cover;display:block}
 .grid button[aria-current="true"]{outline:3px solid var(--green);outline-offset:-3px}
@@ -82,10 +83,31 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .status{font-size:13px;color:var(--ink-2)}
 .fb{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .fb img{width:100%;border-radius:8px;display:block}
+.ib{width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;color:var(--ink);background:var(--bg);flex:none;transition:background var(--dur) var(--ease),transform var(--press) var(--ease)}
+.ib:hover{background:var(--line)}.ib:active{transform:scale(.94)}.ib svg{width:20px;height:20px}.ib:disabled{color:var(--mute);background:var(--bg);cursor:not-allowed;opacity:.5}
+.stickybar{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--card);margin:0 -24px;padding:6px 24px}
+.thumb.add{display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--line);background:var(--card);color:var(--ink-2);font-size:12px;font-weight:500;text-align:center;line-height:1.2}
+.thumb.add svg{width:20px;height:20px;margin:0 auto 2px}
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(17,17,17,.4);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{background:var(--card);border-radius:24px;padding:20px;width:100%;max-width:640px;max-height:84vh;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 64px rgba(0,0,0,.16)}
+.sheet .grid{max-height:none;overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.placeitem{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;text-align:left;width:100%}
+.placeitem:hover{background:var(--bg)}
+.placeitem img{width:44px;height:55px;object-fit:cover;border-radius:8px}
 @media (max-width:760px){
   .ed{grid-template-columns:minmax(0,1fr)}
   .card{padding:18px}
   .page-title{font-size:24px}
+  .stickybar{margin:0 -18px;padding:6px 18px}
+  .pv canvas{width:auto;height:min(58vh,125vw);max-width:100%;margin:0 auto}
+  .zoom{margin-top:6px}
+  .fields{gap:10px}
+  .btn.sm .lbl{display:none}
+  .btn.sm{padding:0 12px}
+  .thumb{flex-basis:56px}
+  .scrim{align-items:flex-end;padding:0}
+  .sheet{border-radius:24px 24px 0 0;max-height:86vh;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+  .sheet .grid{grid-template-columns:repeat(3,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{transition-duration:1ms!important}}
 </style>
@@ -111,6 +133,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
       <button class="chip" data-v="box" aria-pressed="true">Fehér dobozos felirat</button>
       <button class="chip" data-v="tt" aria-pressed="false">TikTok felirat</button>
     </div>
+    <div class="flabel">Helyek <span class="help">(ezek kerülnek bele, véletlen sorrendben)</span></div>
+    <div class="chips" id="places"></div>
     <label class="ck"><input type="checkbox" id="outro"> Záró dia („follow for more…”)</label>
     <div class="acts"><button class="btn p" id="gen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Slideshow készítése</button></div>
   </section>
@@ -120,22 +144,28 @@ button{cursor:pointer;background:none;border:0;padding:0}
       <h2 class="h2" id="edTitle">Slideshow</h2>
       <span class="pill">4:5 · <span id="count"></span></span>
     </div>
-    <div class="strip" id="strip" role="list"></div>
-
+    <div class="stickybar">
+      <div class="strip" id="strip" role="list"></div>
+    </div>
     <div class="ed">
       <div class="pv">
         <canvas id="pv" aria-label="A kiválasztott dia, húzd a kép igazításához"></canvas>
         <div class="zoom"><label for="zoom">Nagyítás</label><input type="range" id="zoom" min="1" max="2.5" step="0.01"><button class="btn g sm" id="reset">Alaphelyzet</button></div>
-        <p class="help" style="margin-top:6px">Húzd a képet a kereten belül.</p>
       </div>
       <div class="fields">
-        <div class="flabel" id="slideLbl">1. dia · borító</div>
+        <div class="line" style="justify-content:space-between;flex-wrap:wrap">
+          <div class="flabel" id="slideLbl">1. dia · borító</div>
+          <div class="acts" id="slideActs">
+            <button class="ib" id="mvL" aria-label="Dia balra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button class="ib" id="mvR" aria-label="Dia jobbra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+            <button class="ib" id="del" aria-label="Dia törlése"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+          </div>
+        </div>
         <div><div class="flabel" id="tLbl" style="margin-bottom:6px">Hook</div>
-          <div class="line"><input class="inp" id="tIn" aria-labelledby="tLbl"><button class="btn g sm" id="tRoll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Újragenerálás</button></div></div>
+          <div class="line"><input class="inp" id="tIn" aria-labelledby="tLbl"><button class="btn g sm" id="tRoll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="lbl">Újragenerálás</span></button></div></div>
         <div id="sWrap"><div class="flabel" id="sLbl" style="margin-bottom:6px">Második sor</div>
-          <div class="line"><input class="inp" id="sIn" aria-labelledby="sLbl" placeholder="(nincs második sor)"><button class="btn g sm" id="sRoll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Újragenerálás</button></div></div>
-        <div><div class="flabel" style="margin-bottom:6px">Kép <span class="help">(kattints egy képre a cseréhez)</span></div>
-          <div class="grid" id="grid"></div></div>
+          <div class="line"><input class="inp" id="sIn" aria-labelledby="sLbl" placeholder="(nincs második sor)"><button class="btn g sm" id="sRoll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="lbl">Újragenerálás</span></button></div></div>
+        <button class="btn s" id="pickBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Kép cseréje</button>
       </div>
     </div>
 
@@ -154,6 +184,13 @@ button{cursor:pointer;background:none;border:0;padding:0}
       <div class="fb" id="fbImgs"></div>
     </div>
   </section>
+</div>
+
+<div class="scrim" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="line" style="justify-content:space-between"><h2 class="h2" id="sheetTitle">Kép cseréje</h2><button class="btn g sm" id="sheetClose">Kész</button></div>
+    <div class="grid" id="grid"></div>
+  </div>
 </div>
 
 <script>
@@ -233,22 +270,23 @@ const src = f => 'img/' + f;
 function freshPhoto(pool, avoid = []){ const free = pool.filter(f => !used.has(f) && !avoid.includes(f)); return pick(free.length ? free : pool.filter(f => !avoid.includes(f)).length ? pool.filter(f => !avoid.includes(f)) : pool); }
 
 // ---------------- state ----------------
-let S = { angle: store.get('bgs-angle','cheap'), style: store.get('bgs-style','box'), outro: store.get('bgs-outro', false), slides: [], caption: '', tags: '', sel: 0 };
+let S = { angle: store.get('bgs-angle','cheap'), style: store.get('bgs-style','box'), outro: store.get('bgs-outro', false), slides: [], caption: '', tags: '', sel: 0, places: store.get('bgs-places', ['simons','buddys','smashy','travis','langos','crudo','market']) };
 
 function generate(){
   const A = ANGLES[S.angle];
-  const ours = shuffle(['simons','buddys','smashy','travis']);
-  const extra = shuffle(['langos','mama','crudo','market']).slice(0, Math.random() < .5 ? 2 : 3);
-  let order = shuffle([...ours, ...extra]);
+  const chosen = S.places.filter(k => PLACES[k]);
+  let order = shuffle(chosen.length ? chosen : Object.keys(PLACES));
   if (order[0] === 'simons') order = [...order.slice(1), 'simons'];   // open with a punchy spot, not the chain
   const coverPool = [...(PHOTOS.parl||[]), ...(PHOTOS.parl||[]), ...(PHOTOS.cover||[])];   // the Parliament / Danube look won most
   const slides = [{ kind:'cover', title: pick(A.hooks), sub: pick(SUBS), photo: freshPhoto(coverPool), pool:'cover', crop:{x:.5,y:.5,z:1} }];
-  for (const k of order) slides.push({ kind:'place', key:k, title: (A.pin ? '📍' : '') + PLACES[k].name, sub: A.pin ? '' : pick(LINES[k][S.angle]), photo: freshPhoto(PHOTOS[k]||[]), pool:k, crop:{x:.5,y:.5,z:1} });
+  for (const k of order) slides.push(placeSlide(k));
   if (S.outro) slides.push({ kind:'outro', title: pick(OUTROS), sub:'', photo: freshPhoto(coverPool, [slides[0].photo]), pool:'cover', crop:{x:.5,y:.5,z:1} });
   S.slides = slides;
   S.caption = makeCaption(); S.tags = makeTags(); S.sel = 0;
   renderAll();
 }
+function placeSlide(k){ const A = ANGLES[S.angle]; const taken = S.slides.map(x => x.photo);
+  return { kind:'place', key:k, title: (A.pin ? '📍' : '') + PLACES[k].name, sub: A.pin ? '' : pick(LINES[k][S.angle]), photo: freshPhoto(PHOTOS[k]||[], taken), pool:k, crop:{x:.5,y:.5,z:1} }; }
 function makeCaption(){ return other(ANGLES[S.angle].caps, S.caption); }
 function makeTags(){ const A = ANGLES[S.angle]; return [...BASE_TAGS, ...shuffle(A.tags).slice(0,2)].join(' '); }
 function rollText(i, field){
@@ -319,6 +357,7 @@ async function paint(canvas, s, scale){
 
 // ---------------- UI ----------------
 const PREVIEW = .5, THUMB = .14;
+const thumbSrc = f => (window.THUMBS === false ? 'img/' : 'thumb/') + f;
 function slideLabel(s, i){ return s.kind === 'cover' ? `${i+1}. dia · borító` : s.kind === 'outro' ? `${i+1}. dia · záró` : `${i+1}. dia · ${PLACES[s.key].name}`; }
 function renderControls(){
   const box = $('#angles'); box.innerHTML = '';
@@ -327,10 +366,16 @@ function renderControls(){
     b.onclick = () => { S.angle = k; store.set('bgs-angle', k); renderControls(); generate(); };
     box.append(b);
   }
+  const pl = $('#places'); pl.innerHTML = '';
+  for (const [k, p] of Object.entries(PLACES)){
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = p.name; b.setAttribute('aria-pressed', String(S.places.includes(k)));
+    b.onclick = () => { S.places = S.places.includes(k) ? S.places.filter(x => x !== k) : [...S.places, k]; store.set('bgs-places', S.places); renderControls(); };
+    pl.append(b);
+  }
   document.querySelectorAll('#style .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.style)));
   $('#outro').checked = S.outro;
 }
-function renderAll(){
+function renderStrip(){
   const strip = $('#strip'); strip.innerHTML = '';
   S.slides.forEach((s, i) => {
     const b = document.createElement('button'); b.className = 'thumb'; b.setAttribute('role', 'listitem');
@@ -339,38 +384,39 @@ function renderAll(){
     b.onclick = () => { S.sel = i; renderSel(); };
     paint(c, s, THUMB);
   });
+  const add = document.createElement('button'); add.className = 'thumb add'; add.setAttribute('aria-label', 'Új hely hozzáadása');
+  add.innerHTML = '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Új hely</span>';
+  add.onclick = openAddPlace; strip.append(add);
   $('#count').textContent = `${S.slides.length} kép`;
+  $('#save').textContent = `Képek mentése (${S.slides.length})`;
+}
+function renderAll(){
+  renderStrip();
   $('#edTitle').textContent = ANGLES[S.angle].label;
   $('#cap').value = S.caption; $('#tags').value = S.tags;
-  $('#save').textContent = `Képek mentése (${S.slides.length})`;
   $('#fallback').hidden = true; $('#status').textContent = '';
   renderSel();
 }
 function renderSel(){
-  const i = S.sel, s = S.slides[i]; if (!s) return;
-  document.querySelectorAll('#strip .thumb').forEach((t, j) => t.setAttribute('aria-current', String(j === i)));
+  const i = Math.min(S.sel, S.slides.length - 1); S.sel = i; const s = S.slides[i]; if (!s) return;
+  document.querySelectorAll('#strip .thumb:not(.add)').forEach((t, j) => t.setAttribute('aria-current', String(j === i)));
+  document.querySelectorAll('#strip .thumb')[i]?.scrollIntoView({ inline:'nearest', block:'nearest' });
   $('#slideLbl').textContent = slideLabel(s, i);
   $('#tLbl').textContent = s.kind === 'cover' ? 'Hook' : s.kind === 'outro' ? 'Szöveg' : 'Hely neve';
   $('#tIn').value = s.title; $('#tRoll').hidden = s.kind === 'place';
   $('#sWrap').hidden = s.kind === 'outro'; $('#sIn').value = s.sub;
   $('#sLbl').textContent = s.kind === 'cover' ? 'Második sor' : 'Rövid sor a hely alá';
   $('#zoom').value = s.crop.z;
-  const pool = s.pool === 'cover' ? [...(PHOTOS.parl||[]), ...(PHOTOS.cover||[])] : (PHOTOS[s.pool]||[]);
-  const g = $('#grid'); g.innerHTML = '';
-  for (const f of pool){
-    const b = document.createElement('button'); b.setAttribute('aria-current', String(f === s.photo)); b.setAttribute('aria-label', 'Kép kiválasztása');
-    if (used.has(f)) b.classList.add('used');
-    const im = document.createElement('img'); im.loading = 'lazy'; im.alt = ''; im.src = 'thumb/' + f; b.append(im);
-    b.onclick = () => { s.photo = f; s.crop = {x:.5,y:.5,z:1}; renderSel(); refresh(i); };
-    g.append(b);
-  }
+  // the cover stays first and the closing slide last; places move between them
+  const first = 1, last = S.slides.length - 1 - (S.slides[S.slides.length - 1]?.kind === 'outro' ? 1 : 0);
+  $('#slideActs').hidden = s.kind !== 'place';
+  $('#mvL').disabled = i <= first; $('#mvR').disabled = i >= last;
   paint($('#pv'), s, PREVIEW);
 }
-// redraw slide i in the preview (if selected) and its thumbnail
 function refresh(i){
   const s = S.slides[i];
   if (i === S.sel){ paint($('#pv'), s, PREVIEW); $('#tIn').value = s.title; $('#sIn').value = s.sub; }
-  const t = document.querySelectorAll('#strip .thumb canvas')[i]; if (t) paint(t, s, THUMB);
+  const t = document.querySelectorAll('#strip .thumb:not(.add) canvas')[i]; if (t) paint(t, s, THUMB);
 }
 $('#tIn').oninput = e => { S.slides[S.sel].title = e.target.value; refresh(S.sel); };
 $('#sIn').oninput = e => { S.slides[S.sel].sub = e.target.value; refresh(S.sel); };
@@ -378,6 +424,10 @@ $('#tRoll').onclick = () => rollText(S.sel, 'title');
 $('#sRoll').onclick = () => rollText(S.sel, 'sub');
 $('#zoom').oninput = e => { S.slides[S.sel].crop.z = +e.target.value; refresh(S.sel); };
 $('#reset').onclick = () => { S.slides[S.sel].crop = {x:.5,y:.5,z:1}; $('#zoom').value = 1; refresh(S.sel); };
+const move = d => { const i = S.sel, j = i + d; [S.slides[i], S.slides[j]] = [S.slides[j], S.slides[i]]; S.sel = j; renderStrip(); renderSel(); };
+$('#mvL').onclick = () => move(-1);
+$('#mvR').onclick = () => move(1);
+$('#del').onclick = () => { S.slides.splice(S.sel, 1); S.sel = Math.max(1, S.sel - 1); renderStrip(); renderSel(); };
 
 // drag the photo inside the 4:5 frame
 (() => {
@@ -394,6 +444,43 @@ $('#reset').onclick = () => { S.slides[S.sel].crop = {x:.5,y:.5,z:1}; $('#zoom')
   const end = () => { if (last){ last = null; refresh(S.sel); } };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
 })();
+
+// one sheet for both the photo picker and "add a place"
+function openSheet(title, fill, asList){ $('#sheetTitle').textContent = title; const g = $('#grid'); g.innerHTML = ''; g.style.display = asList ? 'flex' : ''; g.style.flexDirection = asList ? 'column' : ''; fill(g); $('#sheet').hidden = false; }
+function closeSheet(){ $('#sheet').hidden = true; }
+$('#sheetClose').onclick = closeSheet;
+$('#sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+$('#pickBtn').onclick = () => {
+  const i = S.sel, s = S.slides[i];
+  const pool = s.pool === 'cover' ? [...(PHOTOS.parl||[]), ...(PHOTOS.cover||[])] : (PHOTOS[s.pool]||[]);
+  openSheet(s.kind === 'place' ? PLACES[s.key].name : 'Borítókép', g => {
+    for (const f of pool){
+      const b = document.createElement('button'); b.setAttribute('aria-current', String(f === s.photo)); b.setAttribute('aria-label', 'Kép kiválasztása');
+      if (used.has(f)) b.classList.add('used');
+      const im = document.createElement('img'); im.loading = 'lazy'; im.alt = ''; im.src = thumbSrc(f); b.append(im);
+      b.onclick = () => { s.photo = f; s.crop = {x:.5,y:.5,z:1}; closeSheet(); renderSel(); refresh(i); };
+      g.append(b);
+    }
+  });
+};
+function openAddPlace(){
+  openSheet('Új hely hozzáadása', g => {
+    for (const [k, p] of Object.entries(PLACES)){
+      const inPost = S.slides.some(x => x.key === k);
+      const b = document.createElement('button'); b.className = 'placeitem';
+      const im = document.createElement('img'); im.alt = ''; im.src = thumbSrc((PHOTOS[k]||[])[0] || ''); b.append(im);
+      const t = document.createElement('span'); t.innerHTML = `<span style="font-weight:500"></span><br><span class="help"></span>`;
+      t.firstElementChild.textContent = p.name; t.lastElementChild.textContent = inPost ? 'már benne van, még egy dia' : `${(PHOTOS[k]||[]).length} kép`;
+      b.append(t);
+      b.onclick = () => {
+        const at = S.slides[S.slides.length - 1]?.kind === 'outro' ? S.slides.length - 1 : S.slides.length;
+        S.slides.splice(at, 0, placeSlide(k)); S.sel = at; closeSheet(); renderStrip(); renderSel();
+      };
+      g.append(b);
+    }
+  }, true);
+}
 
 // caption + hashtags
 $('#cap').oninput = e => { S.caption = e.target.value; };
