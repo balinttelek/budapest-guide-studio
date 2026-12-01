@@ -99,7 +99,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
   .card{padding:18px}
   .page-title{font-size:24px}
   .stickybar{margin:0 -18px;padding:6px 18px}
-  .pv canvas{width:min(100%,calc(58vh * .8));height:auto;margin:0 auto}
+  .pv canvas{width:min(100%,calc(58vh * .8));height:auto;aspect-ratio:4/5;margin:0 auto}
   .zoom{margin-top:6px}
   .fields{gap:10px}
   .btn.sm .lbl{display:none}
@@ -303,7 +303,7 @@ function rollText(i, field){
 }
 
 // ---------------- drawing (1080 x 1350, scaled by k) ----------------
-const W0 = 1080, H0 = 1350, TT = "'TikTok Sans', 'Helvetica Neue', Arial, sans-serif";
+const W0 = 1080, H0 = 1350, TT = "'TikTok Sans', 'Inter', 'Helvetica Neue', Arial, sans-serif";
 function wrap(ctx, text, max){ const words = text.split(' '); const out = []; let line = '';
   for (const w of words){ const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > max && line){ out.push(line); line = w; } else line = t; }
   if (line) out.push(line); return out; }
@@ -312,37 +312,39 @@ function drawPhoto(ctx, img, crop, W, H){
   const x = (W - dw) * crop.x, y = (H - dh) * crop.y;
   ctx.drawImage(img, x, y, dw, dh);
 }
+// TikTok's own text tool look: every line on a white rounded box, roomy padding; the second line a bit smaller but not tiny
 function boxText(ctx, s, W, H, k){
-  const rows = [], add = (t, size) => { ctx.font = `700 ${size}px ${TT}`; for (const l of wrap(ctx, t, 880*k)) rows.push({ t:l, size }); };
+  const rows = [], add = (t, size) => { ctx.font = `700 ${size}px ${TT}`; for (const l of wrap(ctx, t, 860*k)) rows.push({ t:l, size }); };
   const place = s.kind === 'place';
-  if (s.title.trim()) add(s.title.trim(), (place ? 56 : 66) * k);
+  if (s.title.trim()) add(s.title.trim(), (place ? 62 : 74) * k);
   const nT = rows.length;
-  if (s.sub.trim()) add(s.sub.trim(), 38 * k);
+  if (s.sub.trim()) add(s.sub.trim(), (place ? 44 : 48) * k);
   if (!rows.length) return;
-  const lh = r => r.size * 1.2, gap = nT && rows.length > nT ? 12*k : 0;
+  const lh = r => r.size * 1.42, gap = nT && rows.length > nT ? 14*k : 0;
   const total = rows.reduce((a, r) => a + lh(r), 0) + gap;
-  let y = place ? 232*k : H * .47 - total / 2;
+  let y = place ? 210*k : H * .46 - total / 2;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   rows.forEach((r, i) => {
     if (i === nT && gap) y += gap;
     ctx.font = `700 ${r.size}px ${TT}`;
-    const w = ctx.measureText(r.t).width, px = r.size * .32, py = r.size * .1, h = lh(r);
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(W/2 - w/2 - px, y - py*.2, w + px*2, h + py*.4, r.size*.26); ctx.fill();
-    ctx.fillStyle = '#111'; ctx.fillText(r.t, W/2, y + h/2 + r.size*.03);
+    const w = ctx.measureText(r.t).width, px = r.size * .42, h = lh(r);
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(W/2 - w/2 - px, y, w + px*2, h + 1, r.size*.3); ctx.fill();
+    ctx.fillStyle = '#111'; ctx.fillText(r.t, W/2, y + h/2 + r.size*.04);
     y += h;
   });
 }
+// TikTok "classic" text: white with a thin black outline, generous line spacing
 function ttText(ctx, s, W, H, k){
-  const lines = [], add = (t, size) => { ctx.font = `600 ${size}px ${TT}`; for (const l of wrap(ctx, t, 900*k)) lines.push({ t:l, size }); };
-  if (s.title.trim()) add(s.title.trim(), (s.kind === 'place' ? 58 : 64) * k);
-  if (s.sub.trim()) add(s.sub.trim(), 42 * k);
+  const lines = [], add = (t, size) => { ctx.font = `700 ${size}px ${TT}`; for (const l of wrap(ctx, t, 880*k)) lines.push({ t:l, size }); };
+  if (s.title.trim()) add(s.title.trim(), (s.kind === 'place' ? 64 : 74) * k);
+  if (s.sub.trim()) add(s.sub.trim(), 48 * k);
   if (!lines.length) return;
-  const lh = l => l.size * 1.25;
-  let y = H * (s.kind === 'place' ? .42 : .47) - lines.reduce((a, l) => a + lh(l), 0) / 2;
+  const lh = l => l.size * 1.34;
+  let y = H * (s.kind === 'place' ? .42 : .46) - lines.reduce((a, l) => a + lh(l), 0) / 2;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   for (const l of lines){
-    ctx.font = `600 ${l.size}px ${TT}`; const ly = y + lh(l)/2;
-    ctx.lineWidth = l.size * .16; ctx.strokeStyle = '#000'; ctx.strokeText(l.t, W/2, ly);
+    ctx.font = `700 ${l.size}px ${TT}`; const ly = y + lh(l)/2;
+    ctx.lineWidth = l.size * .13; ctx.strokeStyle = '#000'; ctx.strokeText(l.t, W/2, ly);
     ctx.fillStyle = '#fff'; ctx.fillText(l.t, W/2, ly); y += lh(l);
   }
 }
