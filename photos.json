@@ -1,12 +1,9 @@
 {
 "cover": [
 "cover-003.jpg",
-"cover-005.jpg",
 "cover-009.jpg",
 "cover-021.jpg",
 "cover-022.jpg",
-"cover-027.jpg",
-"cover-030.jpg",
 "cover-034.jpg",
 "cover-044.jpg",
 "cover-048.jpg",
@@ -16,16 +13,13 @@
 "cover-055.jpg"
 ],
 "parl": [
-"parl-000.jpg",
 "parl-004.jpg",
-"parl-005.jpg",
 "parl-007.jpg",
 "parl-009.jpg",
 "parl-010.jpg",
 "parl-011.jpg",
 "parl-015.jpg",
 "parl-016.jpg",
-"parl-017.jpg",
 "parl-019.jpg",
 "parl-020.jpg"
 ],
@@ -46,7 +40,6 @@
 "simons-075.jpg",
 "simons-083.jpg",
 "simons-099.jpg",
-"simons-100.jpg",
 "simons-109.jpg",
 "simons-118.jpg",
 "simons-126.jpg",
@@ -78,7 +71,6 @@
 "simons-315.jpg",
 "simons-318.jpg",
 "simons-322.jpg",
-"simons-324.jpg",
 "simons-333.jpg",
 "simons-334.jpg",
 "simons-342.jpg"
@@ -105,8 +97,6 @@
 "buddys-082.jpg",
 "buddys-099.jpg",
 "buddys-113.jpg",
-"buddys-114.jpg",
-"buddys-120.jpg",
 "buddys-124.jpg",
 "buddys-140.jpg",
 "buddys-144.jpg",
@@ -153,7 +143,6 @@
 "smashy-021.jpg",
 "smashy-022.jpg",
 "smashy-032.jpg",
-"smashy-036.jpg",
 "smashy-037.jpg",
 "smashy-046.jpg",
 "smashy-050.jpg",
@@ -201,7 +190,6 @@
 "travis-125.jpg"
 ],
 "langos": [
-"langos-002.jpg",
 "langos-003.jpg",
 "langos-013.jpg",
 "langos-015.jpg",
@@ -225,7 +213,6 @@
 "mama": [
 "mama-001.jpg",
 "mama-002.jpg",
-"mama-003.jpg",
 "mama-016.jpg",
 "mama-018.jpg",
 "mama-019.jpg",
@@ -267,7 +254,6 @@
 "crudo-000.jpg",
 "crudo-001.jpg",
 "crudo-004.jpg",
-"crudo-005.jpg",
 "crudo-007.jpg",
 "crudo-009.jpg",
 "crudo-011.jpg",
@@ -275,7 +261,6 @@
 "crudo-013.jpg",
 "crudo-m003.jpg",
 "crudo-m010.jpg",
-"crudo-m011.jpg",
 "crudo-m017.jpg",
 "crudo-m032.jpg",
 "crudo-m036.jpg",
@@ -286,7 +271,6 @@
 "crudo-m061.jpg",
 "crudo-m067.jpg",
 "crudo-m077.jpg",
-"crudo-m080.jpg",
 "crudo-m081.jpg",
 "crudo-m087.jpg",
 "crudo-m096.jpg",
@@ -307,10 +291,8 @@
 "market-005.jpg",
 "market-006.jpg",
 "market-007.jpg",
-"market-009.jpg",
 "market-011.jpg",
 "market-012.jpg",
-"market-014.jpg",
-"market-015.jpg"
+"market-014.jpg"
 ]
 }

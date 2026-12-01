@@ -69,7 +69,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .thumb[aria-current="true"]{outline:3px solid var(--ink);outline-offset:1px}
 /* editor */
 .ed{display:grid;grid-template-columns:minmax(0,376px) minmax(0,1fr);gap:24px;align-items:start}
-.pv canvas{width:100%;aspect-ratio:4/5;border-radius:var(--r-tile);display:block;background:#000;touch-action:none;cursor:grab}
+.pv canvas{width:100%;height:auto;aspect-ratio:4/5;border-radius:var(--r-tile);display:block;background:#000;touch-action:none;cursor:grab}
 .pv canvas:active{cursor:grabbing}
 .zoom{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px}
 .zoom input{flex:1;min-width:0;accent-color:var(--green)}
@@ -99,7 +99,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
   .card{padding:18px}
   .page-title{font-size:24px}
   .stickybar{margin:0 -18px;padding:6px 18px}
-  .pv canvas{width:auto;height:min(58vh,125vw);max-width:100%;margin:0 auto}
+  .pv canvas{width:min(100%,calc(58vh * .8));height:auto;margin:0 auto}
   .zoom{margin-top:6px}
   .fields{gap:10px}
   .btn.sm .lbl{display:none}
@@ -349,14 +349,18 @@ function ttText(ctx, s, W, H, k){
 async function paint(canvas, s, scale){
   const W = Math.round(W0*scale), H = Math.round(H0*scale);
   if (canvas.width !== W) { canvas.width = W; canvas.height = H; }
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   try { const img = await loadImg(src(s.photo)); drawPhoto(ctx, img, s.crop, W, H); } catch {}
   ctx.save(); (S.style === 'box' ? boxText : ttText)(ctx, s, W, H, scale); ctx.restore();
 }
 
 // ---------------- UI ----------------
-const PREVIEW = .5, THUMB = .14;
+// render at the screen's real pixel density so nothing looks soft on a phone
+const dpr = () => Math.min(3, window.devicePixelRatio || 1);
+const PV = () => { const w = $('#pv').getBoundingClientRect().width || 400; return Math.min(1, w * dpr() / 1080); };
+const TH = () => Math.min(.3, 72 * dpr() / 1080);
+const PREVIEW_ = 0;
 const thumbSrc = f => (window.THUMBS === false ? 'img/' : 'thumb/') + f;
 function slideLabel(s, i){ return s.kind === 'cover' ? `${i+1}. dia · borító` : s.kind === 'outro' ? `${i+1}. dia · záró` : `${i+1}. dia · ${PLACES[s.key].name}`; }
 function renderControls(){
@@ -382,7 +386,7 @@ function renderStrip(){
     b.setAttribute('aria-label', slideLabel(s, i)); b.setAttribute('aria-current', String(i === S.sel));
     const c = document.createElement('canvas'); b.append(c); strip.append(b);
     b.onclick = () => { S.sel = i; renderSel(); };
-    paint(c, s, THUMB);
+    paint(c, s, TH());
   });
   const add = document.createElement('button'); add.className = 'thumb add'; add.setAttribute('aria-label', 'Új hely hozzáadása');
   add.innerHTML = '<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Új hely</span>';
@@ -411,12 +415,12 @@ function renderSel(){
   const first = 1, last = S.slides.length - 1 - (S.slides[S.slides.length - 1]?.kind === 'outro' ? 1 : 0);
   $('#slideActs').hidden = s.kind !== 'place';
   $('#mvL').disabled = i <= first; $('#mvR').disabled = i >= last;
-  paint($('#pv'), s, PREVIEW);
+  paint($('#pv'), s, PV());
 }
 function refresh(i){
   const s = S.slides[i];
-  if (i === S.sel){ paint($('#pv'), s, PREVIEW); $('#tIn').value = s.title; $('#sIn').value = s.sub; }
-  const t = document.querySelectorAll('#strip .thumb:not(.add) canvas')[i]; if (t) paint(t, s, THUMB);
+  if (i === S.sel){ paint($('#pv'), s, PV()); $('#tIn').value = s.title; $('#sIn').value = s.sub; }
+  const t = document.querySelectorAll('#strip .thumb:not(.add) canvas')[i]; if (t) paint(t, s, TH());
 }
 $('#tIn').oninput = e => { S.slides[S.sel].title = e.target.value; refresh(S.sel); };
 $('#sIn').oninput = e => { S.slides[S.sel].sub = e.target.value; refresh(S.sel); };
@@ -439,7 +443,7 @@ $('#del').onclick = () => { S.slides.splice(S.sel, 1); S.sel = Math.max(1, S.sel
     const ox = img.width*sc - r.width, oy = img.height*sc - r.height, dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY];
     if (ox > 1) s.crop.x = Math.min(1, Math.max(0, s.crop.x - dx / ox));
     if (oy > 1) s.crop.y = Math.min(1, Math.max(0, s.crop.y - dy / oy));
-    paint(cv, s, PREVIEW);
+    paint(cv, s, PV());
   });
   const end = () => { if (last){ last = null; refresh(S.sel); } };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
@@ -539,6 +543,8 @@ function markUsed(){ for (const s of S.slides) used.add(s.photo); store.set('bgs
   renderControls(); generate();
   try { downloads = await window.claude?.use?.('downloads') ?? null; } catch { downloads = null; }
 })();
+
+addEventListener('resize', () => { clearTimeout(window._rz); window._rz = setTimeout(() => { if (S.slides[S.sel]) paint($('#pv'), S.slides[S.sel], PV()); }, 150); });
 
 </script>
 </body>
