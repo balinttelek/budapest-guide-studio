@@ -88,7 +88,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .fb img{width:100%;border-radius:8px;display:block}
 .ib{width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;color:var(--ink);background:var(--bg);flex:none;transition:background var(--dur) var(--ease),transform var(--press) var(--ease)}
 .ib:hover{background:var(--line)}.ib:active{transform:scale(.94)}.ib svg{width:20px;height:20px}.ib:disabled{color:var(--mute);background:var(--bg);cursor:not-allowed;opacity:.5}
-.stickybar{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--card);margin:0 -24px;padding:6px 24px}
+.stickybar{position:sticky;top:calc(max(8px,env(safe-area-inset-top,0px)) + 52px);z-index:4;background:var(--card);margin:0 -24px;padding:6px 24px}
 .thumb.add{display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--line);background:var(--card);color:var(--ink-2);font-size:12px;font-weight:500;text-align:center;line-height:1.2}
 .thumb.add svg{width:20px;height:20px;margin:0 auto 2px}
 .scrim{position:fixed;inset:0;z-index:30;background:rgba(17,17,17,.4);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -104,7 +104,22 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .opt:hover{background:var(--bg)}
 .opt[aria-current="true"]{background:var(--green);color:#fff}
 .optsec{font-size:12px;font-weight:500;color:var(--mute);padding:10px 10px 4px;text-transform:uppercase;letter-spacing:.04em}
+.steps{display:flex;gap:6px;background:var(--card);border-radius:var(--r-pill);padding:4px;box-shadow:var(--sh);position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:6}
+.step{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;border-radius:var(--r-pill);font-size:14px;font-weight:500;color:var(--ink-2);white-space:nowrap;transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+.step .n{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;background:var(--bg);color:var(--ink)}
+.step[aria-current="step"]{background:var(--green);color:#fff}
+.step[aria-current="step"] .n{background:rgba(255,255,255,.25);color:#fff}
+.step:disabled{opacity:.45;cursor:not-allowed}
+.lbl3{display:none}
+.final{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.final button{display:block;padding:0;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.final canvas{width:100%;height:auto;aspect-ratio:4/5;display:block}
 @media (max-width:760px){
+  .step{font-size:12.5px;gap:5px;padding:0 6px}
+  .step .lbl2{display:none}
+  .step .lbl3{display:inline}
+  .final{grid-template-columns:repeat(3,1fr)}
+
   .inp,.ta{font-size:16px}
   .ed{grid-template-columns:minmax(0,1fr)}
   .card{padding:18px}
@@ -134,7 +149,12 @@ button{cursor:pointer;background:none;border:0;padding:0}
     <p class="sub">TikTok fotós slideshow angolul, a @travelbudapest posztok mintájára</p>
   </div>
 
-  <section class="card" aria-label="Új slideshow">
+  <nav class="steps" aria-label="Lépések">
+    <button class="step" data-step="1"><span class="n">1</span>Generálás</button>
+    <button class="step" data-step="2"><span class="n">2</span>Szerkesztés</button>
+    <button class="step" data-step="3"><span class="n">3</span><span class="lbl2">Leírás és mentés</span><span class="lbl3">Mentés</span></button>
+  </nav>
+  <section class="card" aria-label="Új slideshow" id="step1">
     <div>
       <h2 class="h2">Új slideshow</h2>
       <p class="sub">Egy lángossal vagy gulyással nyit, utána váltakozva a mi helyeink és egy-két másik hely, két burgeres sosem egymás után. A szövegeket a bevált posztok alapján írja, a képeket a válogatott készletből osztja ki.</p>
@@ -152,7 +172,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
     <div class="acts"><button class="btn p" id="gen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Slideshow készítése</button></div>
   </section>
 
-  <section class="card" aria-label="Szerkesztő">
+  <section class="card" aria-label="Szerkesztő" id="step2" hidden>
     <div class="line" style="justify-content:space-between;flex-wrap:wrap">
       <h2 class="h2" id="edTitle">Slideshow</h2>
       <span class="pill">4:5 · <span id="count"></span></span>
@@ -188,6 +208,13 @@ button{cursor:pointer;background:none;border:0;padding:0}
       <span class="navlbl" id="navLbl">1 / 1</span>
       <button class="btn p sm" id="next">Következő<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
+  </section>
+  <section class="card" aria-label="Leírás és mentés" id="step3" hidden>
+    <div class="line" style="justify-content:space-between;flex-wrap:wrap">
+      <h2 class="h2">Leírás és mentés</h2>
+      <button class="btn g sm" id="back2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Vissza a szerkesztéshez</button>
+    </div>
+    <div class="final" id="final"></div>
     <div><div class="flabel" style="margin-bottom:6px">TikTok leírás</div>
       <div class="line" style="align-items:flex-start"><textarea class="ta" id="cap" aria-label="TikTok leírás"></textarea><button class="btn g sm" id="capRoll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Újragenerálás</button></div></div>
     <div><div class="flabel" style="margin-bottom:6px">Hashtagek</div>
@@ -213,7 +240,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 </div>
 
 <script>
-const BUILD='1796143436';
+const BUILD='1796145429';
 // ---------------- data ----------------
 // what kind of food each place is: two of the same kind never follow each other
 const KIND = { simons:'burger', buddys:'burger', smashy:'burger', travis:'chicken', langos:'hungarian', mama:'hungarian', crudo:'pizza', market:'market' };
@@ -442,7 +469,7 @@ function renderControls(){
   const box = $('#angles'); box.innerHTML = '';
   for (const [k, a] of Object.entries(ANGLES)){
     const b = document.createElement('button'); b.className = 'chip'; b.textContent = a.label; b.setAttribute('aria-pressed', String(S.angle === k));
-    b.onclick = () => { S.angle = k; store.set('bgs-angle', k); renderControls(); generate(); };
+    b.onclick = () => { S.angle = k; store.set('bgs-angle', k); renderControls(); };
     box.append(b);
   }
   const pl = $('#places'); pl.innerHTML = '';
@@ -492,7 +519,9 @@ function renderSel(){
   $('#slideActs').style.visibility = s.kind === 'place' ? '' : 'hidden';
   $('#mvL').disabled = i <= first; $('#mvR').disabled = i >= last;
   $('#navLbl').textContent = `${i+1} / ${S.slides.length}`;
-  $('#prev').disabled = i <= 0; $('#next').disabled = i >= S.slides.length - 1;
+  $('#prev').disabled = i <= 0;
+  const lastSl = i >= S.slides.length - 1;
+  $('#next').innerHTML = (lastSl ? 'Tovább: leírás' : 'Következő') + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
   $('#tList').hidden = s.kind === 'place';
   setTouch();
   paint($('#pv'), s, PV());
@@ -523,7 +552,7 @@ function go(d){
   if (r.top < top || r.bottom > innerHeight) $('#pv').scrollIntoView({ block:'start', behavior:'smooth' });
 }
 $('#prev').onclick = () => go(-1);
-$('#next').onclick = () => go(1);
+$('#next').onclick = () => S.sel >= S.slides.length - 1 ? setStep(3) : go(1);
 
 // "Lista": every approved option on one sheet, tap one to use it
 function openList(field){
@@ -639,8 +668,31 @@ $('#copy').onclick = async () => {
 
 // controls
 document.querySelectorAll('#style .chip').forEach(b => b.onclick = () => { S.style = b.dataset.v; store.set('bgs-style', S.style); renderControls(); S.slides.forEach((_, i) => refresh(i)); });
-$('#outro').onchange = e => { S.outro = e.target.checked; store.set('bgs-outro', S.outro); generate(); };
-$('#gen').onclick = generate;
+$('#outro').onchange = e => { S.outro = e.target.checked; store.set('bgs-outro', S.outro); };
+$('#gen').onclick = () => { generate(); setStep(2); };
+
+// three pages: 1 generate, 2 edit the slides, 3 caption + save
+let STEP = 1;
+function setStep(n){
+  if (n > 1 && !S.slides.length) n = 1;
+  STEP = n;
+  for (const k of [1,2,3]) $('#step' + k).hidden = k !== n;
+  document.querySelectorAll('.step').forEach(b => { const k = +b.dataset.step; b.setAttribute('aria-current', k === n ? 'step' : 'false'); b.disabled = k > 1 && !S.slides.length; });
+  if (n === 2) renderSel();
+  if (n === 3) renderFinal();
+  scrollTo({ top: 0 });
+}
+document.querySelectorAll('.step').forEach(b => b.onclick = () => setStep(+b.dataset.step));
+$('#back2').onclick = () => setStep(2);
+// every finished slide small on page 3; tap one to jump back and fix it
+function renderFinal(){
+  const box = $('#final'); box.innerHTML = '';
+  S.slides.forEach((s, i) => {
+    const b = document.createElement('button'); b.setAttribute('aria-label', slideLabel(s, i) + ', szerkesztés');
+    const c = document.createElement('canvas'); b.append(c); box.append(b); paint(c, s, Math.min(.4, 120 * dpr() / 1080));
+    b.onclick = () => { S.sel = i; setStep(2); };
+  });
+}
 
 // export every slide at 1080 x 1350
 async function fullJpeg(s){ const c = document.createElement('canvas'); await paint(c, s, 1); return new Promise(r => c.toBlob(r, 'image/jpeg', .92)); }
@@ -692,7 +744,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   try { PHOTOS = await (await fetch('photos.json')).json(); } catch { $('#status').textContent = 'A képlista nem töltődött be. Frissítsd az oldalt.'; }
   try { applyTexts(await (await fetch('texts.json?t=' + Date.now(), { cache:'no-store' })).json()); } catch {}
   try { await Promise.all([document.fonts.load(`700 60px 'TikTok Sans'`), document.fonts.load(`600 60px 'TikTok Sans'`)]); } catch {}
-  renderControls(); generate();
+  renderControls(); generate(); setStep(1);
   try { downloads = await window.claude?.use?.('downloads') ?? null; } catch { downloads = null; }
 })();
 
