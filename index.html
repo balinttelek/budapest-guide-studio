@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Budapest Guide Studio</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;900&family=TikTok+Sans:wght@600;700&display=swap">
@@ -26,6 +26,9 @@
   --sh-float:0 0 0 1px #2A2A2A,0 12px 32px rgba(0,0,0,.4)}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button,a,input,label,canvas{touch-action:manipulation}
+button{-webkit-tap-highlight-color:transparent}
 body{font-family:var(--brand-font);background:var(--page);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
 button,input,textarea{font:inherit;color:inherit}
@@ -95,6 +98,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .placeitem:hover{background:var(--bg)}
 .placeitem img{width:44px;height:55px;object-fit:cover;border-radius:8px}
 @media (max-width:760px){
+  .inp,.ta{font-size:16px}
   .ed{grid-template-columns:minmax(0,1fr)}
   .card{padding:18px}
   .page-title{font-size:24px}
@@ -195,7 +199,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 </div>
 
 <script>
-const BUILD='1796125450';
+const BUILD='1796125978';
 // ---------------- data ----------------
 // what kind of food each place is: two of the same kind never follow each other
 const KIND = { simons:'burger', buddys:'burger', smashy:'burger', travis:'chicken', langos:'hungarian', mama:'hungarian', crudo:'pizza', market:'market' };
@@ -266,17 +270,24 @@ const LINES = {
     rate:["10/10 so much good stuff","9/10, go early, it gets busy","10/10 must visit"]},
 };
 const ANGLES = {
-  cheap:{label:"Olcsó kaja", hooks:["cheap food spots in budapest:", "budapest cheap eats:", "budget food spots in budapest:", "cheap eats in budapest under €5:", "where to eat cheap in budapest:"],
+  cheap:{label:"Olcsó kaja", hooks:["cheap food spots in budapest:"],
     caps:["budapest cheap food for yall :))","one day, zero hunger 🍔, save it before your trip","cheap eats in budapest 💸 save it for your trip"], tags:["#cheapeats","#foodtok","#traveltok"]},
-  spots:{label:"Food spots", hooks:["Budapest food spots:", "food spots in budapest:", "best food spots in budapest:", "budapest food spots, saved for you:"],
+  spots:{label:"Food spots", hooks:["budapest food spots:", "{n} spots to visit in budapest:", "save this for your budapest trip:"],
     caps:["some of the food spots we tried in budapest 🍔🍕","food spots we loved in budapest 🍔 save it for later"], tags:["#budapestfoodguide","#fyp","#foodtok"], pin:true},
-  ate:{label:"Amit ettünk", hooks:["places we ate in budapest 🍔🍕", "what we ate in budapest:", "everything we ate in budapest:", "where we ate in budapest:"],
+  ate:{label:"Amit ettünk", hooks:["what we ate in budapest:", "places we ate in budapest:"],
     caps:["ate our way through budapest and honestly no regrets 🍔🍕🍗 which one are you trying first?","ate our way through budapest so you don't have to guess 🍔🍗 which one are you trying first?"], tags:["#budapesteats","#foodtok","#foodguide"]},
-  must:{label:"Kihagyhatatlan", hooks:["Must try food places in budapest:", "don't leave budapest without eating here:", "best things we ate in budapest:", "food you can't miss in budapest:"],
+  must:{label:"Must try", hooks:["must try food places in budapest:", "try these spots in budapest:"],
     caps:["food spots you can't miss in budapest 🍔🍕 save this before your trip","don't leave budapest without trying these 🍔"], tags:["#foodtok","#traveltok","#budapestguide"]},
-  rate:{label:"Értékelés", hooks:["rating everywhere we ate in budapest", "rating budapest food spots:", "honest ratings, budapest food:", "we rated every food spot in budapest"],
+  rate:{label:"Értékelés", hooks:["rating everywhere we ate in budapest:"],
     caps:["rated every spot we hit in budapest, no gatekeeping 🍔⭐ which one would you try first?"], tags:["#foodrating","#smashburger","#foodtok"]},
 };
+// every hook the owner has used; regenerating the cover title cycles through all of them
+const ALL_HOOKS = ["must try food places in budapest:","what we ate in budapest:","cheap food spots in budapest:","rating everywhere we ate in budapest:","places we ate in budapest:","try these spots in budapest:","budapest food spots:","{n} spots to visit in budapest:","save this for your budapest trip:"];
+const placeCount = () => S.slides.filter(x => x.kind === 'place').length;
+const fillHook = (h, n) => h.replace('{n}', n);
+// the cover keeps its template so the number follows added / removed places
+function syncCount(){ const c = S.slides[0]; if (c && c.kind === 'cover' && c.tpl && c.tpl.includes('{n}')) c.title = fillHook(c.tpl, placeCount()); }
+const subFor = h => /save this/.test(h) ? '' : pick(SUBS);
 const SUBS = ["save this for later :)","save this for later :))","save this for your trip :)"];
 const OUTROS = ["follow for more budapest spots :))","follow for more budapest food spots :)","follow for more spots in budapest :)"];
 const BASE_TAGS = ["#budapest","#budapestfood","#budapesttravel"];
@@ -302,7 +313,7 @@ function generate(){
   const order = planOrder();
   const coverPool = [...(PHOTOS.parl||[]), ...(PHOTOS.parl||[]), ...(PHOTOS.cover||[])];   // the Parliament / Danube look won most
   const lastHook = store.get('bgs-lasthook', ''), hook = other(A.hooks, lastHook); store.set('bgs-lasthook', hook);
-  const slides = [{ kind:'cover', title: hook, sub: pick(SUBS), photo: freshPhoto(coverPool), pool:'cover', crop:{x:.5,y:.5,z:1} }];
+  const slides = [{ kind:'cover', tpl: hook, title: fillHook(hook, order.length), sub: subFor(hook), photo: freshPhoto(coverPool), pool:'cover', crop:{x:.5,y:.5,z:1} }];
   for (const k of order) slides.push(placeSlide(k));
   if (S.outro) slides.push({ kind:'outro', title: pick(OUTROS), sub:'', photo: freshPhoto(coverPool, [slides[0].photo]), pool:'cover', crop:{x:.5,y:.5,z:1} });
   S.slides = slides;
@@ -316,7 +327,7 @@ function makeTags(){ const A = ANGLES[S.angle]; return [...BASE_TAGS, ...shuffle
 function rollText(i, field){
   const s = S.slides[i], A = ANGLES[S.angle];
   if (field === 'title'){
-    if (s.kind === 'cover') s.title = other(A.hooks, s.title);
+    if (s.kind === 'cover'){ s.tpl = other(ALL_HOOKS, s.tpl); s.title = fillHook(s.tpl, placeCount()); if (/save this/.test(s.tpl)) s.sub = ''; else if (!s.sub) s.sub = pick(SUBS); }
     else if (s.kind === 'outro') s.title = other(OUTROS, s.title);
     else return;
   } else {
@@ -457,7 +468,7 @@ function refresh(i){
   if (i === S.sel){ paint($('#pv'), s, PV()); $('#tIn').value = s.title; $('#sIn').value = s.sub; }
   const t = document.querySelectorAll('#strip .thumb:not(.add) canvas')[i]; if (t) paint(t, s, TH());
 }
-$('#tIn').oninput = e => { S.slides[S.sel].title = e.target.value; refresh(S.sel); };
+$('#tIn').oninput = e => { S.slides[S.sel].title = e.target.value; S.slides[S.sel].tpl = null; refresh(S.sel); };
 $('#sIn').oninput = e => { S.slides[S.sel].sub = e.target.value; refresh(S.sel); };
 $('#tRoll').onclick = () => rollText(S.sel, 'title');
 $('#sRoll').onclick = () => rollText(S.sel, 'sub');
@@ -468,7 +479,7 @@ $('#reset').onclick = () => { S.slides[S.sel].crop = {x:.5,y:.5,z:1}; $('#zoom')
 const move = d => { const i = S.sel, j = i + d; [S.slides[i], S.slides[j]] = [S.slides[j], S.slides[i]]; S.sel = j; renderStrip(); renderSel(); };
 $('#mvL').onclick = () => move(-1);
 $('#mvR').onclick = () => move(1);
-$('#del').onclick = () => { S.slides.splice(S.sel, 1); S.sel = Math.max(1, S.sel - 1); renderStrip(); renderSel(); };
+$('#del').onclick = () => { S.slides.splice(S.sel, 1); syncCount(); S.sel = Math.max(1, S.sel - 1); renderStrip(); renderSel(); };
 
 // drag the photo inside the 4:5 frame
 (() => {
@@ -516,7 +527,7 @@ function openAddPlace(){
       b.append(t);
       b.onclick = () => {
         const at = S.slides[S.slides.length - 1]?.kind === 'outro' ? S.slides.length - 1 : S.slides.length;
-        S.slides.splice(at, 0, placeSlide(k)); S.sel = at; closeSheet(); renderStrip(); renderSel();
+        S.slides.splice(at, 0, placeSlide(k)); syncCount(); refresh(0); S.sel = at; closeSheet(); renderStrip(); renderSel();
       };
       g.append(b);
     }
