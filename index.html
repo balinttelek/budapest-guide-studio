@@ -165,6 +165,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
           <div class="line"><input class="inp" id="tIn" aria-labelledby="tLbl"><button class="btn g sm" id="tRoll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="lbl">Újragenerálás</span></button></div></div>
         <div id="sWrap"><div class="flabel" id="sLbl" style="margin-bottom:6px">Második sor</div>
           <div class="line"><input class="inp" id="sIn" aria-labelledby="sLbl" placeholder="(nincs második sor)"><button class="btn g sm" id="sRoll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="lbl">Újragenerálás</span></button></div></div>
+        <div class="zoom" style="margin-top:0"><label for="fs">Betűméret</label><input type="range" id="fs" min="0.6" max="1.6" step="0.01"><span id="fsv" class="help" style="width:40px;text-align:right">100%</span><button class="btn g sm" id="fsAll">Mindegyikre</button></div>
         <button class="btn s" id="pickBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Kép cseréje</button>
       </div>
     </div>
@@ -312,9 +313,17 @@ function drawPhoto(ctx, img, crop, W, H){
   const x = (W - dw) * crop.x, y = (H - dh) * crop.y;
   ctx.drawImage(img, x, y, dw, dh);
 }
+// one line if it fits: shrink the font down to 62% of its base size before wrapping
+function fitLines(ctx, text, base, max, weight){
+  let size = base; ctx.font = `${weight} ${size}px ${TT}`;
+  const w = ctx.measureText(text).width;
+  if (w > max) size = Math.max(base * .62, base * max / w);
+  ctx.font = `${weight} ${size}px ${TT}`;
+  return wrap(ctx, text, max).map(t => ({ t, size }));
+}
 // TikTok's own text tool look: every line on a white rounded box, roomy padding; the second line a bit smaller but not tiny
 function boxText(ctx, s, W, H, k){
-  const rows = [], add = (t, size) => { ctx.font = `700 ${size}px ${TT}`; for (const l of wrap(ctx, t, 860*k)) rows.push({ t:l, size }); };
+  const z = s.ts ?? 1, rows = [], add = (t, size) => rows.push(...fitLines(ctx, t, size * z, 900*k, 700));
   const place = s.kind === 'place';
   if (s.title.trim()) add(s.title.trim(), (place ? 62 : 74) * k);
   const nT = rows.length;
@@ -335,7 +344,7 @@ function boxText(ctx, s, W, H, k){
 }
 // TikTok "classic" text: white with a thin black outline, generous line spacing
 function ttText(ctx, s, W, H, k){
-  const lines = [], add = (t, size) => { ctx.font = `700 ${size}px ${TT}`; for (const l of wrap(ctx, t, 880*k)) lines.push({ t:l, size }); };
+  const z = s.ts ?? 1, lines = [], add = (t, size) => lines.push(...fitLines(ctx, t, size * z, 920*k, 700));
   if (s.title.trim()) add(s.title.trim(), (s.kind === 'place' ? 64 : 74) * k);
   if (s.sub.trim()) add(s.sub.trim(), 48 * k);
   if (!lines.length) return;
@@ -413,6 +422,7 @@ function renderSel(){
   $('#sWrap').hidden = s.kind === 'outro'; $('#sIn').value = s.sub;
   $('#sLbl').textContent = s.kind === 'cover' ? 'Második sor' : 'Rövid sor a hely alá';
   $('#zoom').value = s.crop.z;
+  $('#fs').value = s.ts ?? 1; $('#fsv').textContent = Math.round((s.ts ?? 1)*100) + '%';
   // the cover stays first and the closing slide last; places move between them
   const first = 1, last = S.slides.length - 1 - (S.slides[S.slides.length - 1]?.kind === 'outro' ? 1 : 0);
   $('#slideActs').hidden = s.kind !== 'place';
@@ -428,6 +438,8 @@ $('#tIn').oninput = e => { S.slides[S.sel].title = e.target.value; refresh(S.sel
 $('#sIn').oninput = e => { S.slides[S.sel].sub = e.target.value; refresh(S.sel); };
 $('#tRoll').onclick = () => rollText(S.sel, 'title');
 $('#sRoll').onclick = () => rollText(S.sel, 'sub');
+$('#fs').oninput = e => { const v = +e.target.value; S.slides[S.sel].ts = v; $('#fsv').textContent = Math.round(v*100) + '%'; refresh(S.sel); };
+$('#fsAll').onclick = () => { const v = S.slides[S.sel].ts ?? 1; S.slides.forEach((x, i) => { if (x.kind === S.slides[S.sel].kind || x.kind === 'place' && S.slides[S.sel].kind === 'place') { x.ts = v; refresh(i); } }); $('#status').textContent = 'Betűméret átállítva minden hasonló dián.'; };
 $('#zoom').oninput = e => { S.slides[S.sel].crop.z = +e.target.value; refresh(S.sel); };
 $('#reset').onclick = () => { S.slides[S.sel].crop = {x:.5,y:.5,z:1}; $('#zoom').value = 1; refresh(S.sel); };
 const move = d => { const i = S.sel, j = i + d; [S.slides[i], S.slides[j]] = [S.slides[j], S.slides[i]]; S.sel = j; renderStrip(); renderSel(); };
