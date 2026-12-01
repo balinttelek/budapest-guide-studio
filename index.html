@@ -195,6 +195,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 </div>
 
 <script>
+const BUILD='1796125450';
 // ---------------- data ----------------
 // what kind of food each place is: two of the same kind never follow each other
 const KIND = { simons:'burger', buddys:'burger', smashy:'burger', travis:'chicken', langos:'hungarian', mama:'hungarian', crudo:'pizza', market:'market' };
@@ -571,6 +572,17 @@ $('#save').onclick = async () => {
   } finally { btn.disabled = false; }
 };
 function markUsed(){ for (const s of S.slides) used.add(s.photo); store.set('bgs-used', [...used]); }
+
+// ---------------- self-update: phones keep an old copy of the page; reload when a newer build is online ----------------
+async function checkUpdate(){
+  if (location.protocol !== 'https:' || !location.hostname.endsWith('github.io')) return;
+  try {
+    const v = (await (await fetch('version.txt?t=' + Date.now(), { cache:'no-store' })).text()).trim();
+    if (v && v !== BUILD){ location.replace(location.pathname + '?v=' + v); }
+  } catch {}
+}
+checkUpdate();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 
 // ---------------- boot ----------------
 (async () => {
