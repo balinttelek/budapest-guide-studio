@@ -1,0 +1,226 @@
+{
+ "hooks": [
+  "must try food places in budapest:",
+  "what we ate in budapest:",
+  "cheap food spots in budapest:",
+  "rating everywhere we ate in budapest:",
+  "places we ate in budapest:",
+  "try these spots in budapest:",
+  "budapest food spots:",
+  "{n} spots to visit in budapest:",
+  "save this for your budapest trip:"
+ ],
+ "subs": [
+  "save this for later :)",
+  "save this for later :))",
+  "save this for your trip :)"
+ ],
+ "outros": [
+  "follow for more budapest spots :))",
+  "follow for more budapest food spots :)",
+  "follow for more spots in budapest :)"
+ ],
+ "caps": {
+  "cheap": [
+   "budapest cheap food for yall :))",
+   "one day, zero hunger 🍔, save it before your trip",
+   "cheap eats in budapest 💸 save it for your trip"
+  ],
+  "spots": [
+   "some of the food spots we tried in budapest 🍔🍕",
+   "food spots we loved in budapest 🍔 save it for later"
+  ],
+  "ate": [
+   "ate our way through budapest and honestly no regrets 🍔🍕🍗 which one are you trying first?",
+   "ate our way through budapest so you don't have to guess 🍔🍗 which one are you trying first?"
+  ],
+  "must": [
+   "food spots you can't miss in budapest 🍔🍕 save this before your trip",
+   "don't leave budapest without trying these 🍔"
+  ],
+  "rate": [
+   "rated every spot we hit in budapest, no gatekeeping 🍔⭐ which one would you try first?"
+  ]
+ },
+ "lines": {
+  "buddys": {
+   "cheap": [
+    "€4 burgers, incredible for the price",
+    "fresh smash burgers for €4!!",
+    "€4 burgers?? yes please",
+    "cheapest smash burger we found (€4)"
+   ],
+   "ate": [
+    "our first smash burger, still thinking about it",
+    "the cheese fries is sooo good",
+    "so juicy, crispy edges",
+    "we came back the next day lol"
+   ],
+   "must": [
+    "get the cheese fries too!!",
+    "fresh burgers for €4",
+    "go for the double!!",
+    "right by deák tér, perfect lunch stop"
+   ],
+   "rate": [
+    "9/10, the cheese fries is sooo good",
+    "9/10, €4 burgers and they're actually good",
+    "10/10 for the price"
+   ]
+  },
+  "simons": {
+   "cheap": [
+    "a lot of free stuff besides the burger, sauces etc.",
+    "free sauces with every burger!!",
+    "big burgers, fair prices"
+   ],
+   "ate": [
+    "the one the locals swear by",
+    "the local favourite burger chain",
+    "the loaded fries were unreal"
+   ],
+   "must": [
+    "the local burger franchise",
+    "the loaded fries are a must!!",
+    "locals' favourite, always busy"
+   ],
+   "rate": [
+    "8/10 the local fast food chain, good burgers",
+    "9/10, the loaded fries are a must",
+    "8/10, solid burgers + free sauces"
+   ]
+  },
+  "smashy": {
+   "cheap": [
+    "€5 for a smash burger!!",
+    "grab and go smash burgers, €5",
+    "tiny spot, €5 smash burgers"
+   ],
+   "ate": [
+    "stand-up burger, zero chairs, all flavor",
+    "tiny spot, seriously good smash burger",
+    "new york style smash burger"
+   ],
+   "must": [
+    "try the one with the house sauce!!",
+    "grab and go smash burgers",
+    "new york style, tiny standing spot"
+   ],
+   "rate": [
+    "9/10, tiny standing spot, the smash burger is unreal",
+    "9/10, the house sauce is everything",
+    "10/10 smash burger, no chairs tho"
+   ]
+  },
+  "travis": {
+   "cheap": [
+    "crispy tenders, €10 gets you a full box",
+    "€10 for a full box of tenders",
+    "big box, small price"
+   ],
+   "ate": [
+    "the crunchiest tenders we found",
+    "local raising canes dupe, so good",
+    "crispy tenders to eat while walking"
+   ],
+   "must": [
+    "local Raising Canes dupe",
+    "you GOTTA try their loaded shakes!!",
+    "get extra sauce, trust me"
+   ],
+   "rate": [
+    "9/10, crispy and juicy tenders",
+    "10/10 the sauce is addictive",
+    "9/10, raising canes dupe for real"
+   ]
+  },
+  "langos": {
+   "cheap": [
+    "only €3!!",
+    "cheapest lángos in budapest!! (€3)",
+    "€3 for a huge lángos"
+   ],
+   "ate": [
+    "first lángos ever, so good",
+    "fried dough + sour cream + cheese 🤤",
+    "hungarian street food classic"
+   ],
+   "must": [
+    "literally the cheapest lángos in budapest!! (€3)",
+    "get the cheese + sour cream one!!",
+    "you can't leave budapest without lángos"
+   ],
+   "rate": [
+    "10/10 for €3",
+    "9/10, crispy outside, soft inside",
+    "10/10 hungarian street food"
+   ]
+  },
+  "mama": {
+   "cheap": [
+    "traditional hungarian goulash for €8!",
+    "goulash in a bread bowl for €8",
+    "huge portions, fair prices"
+   ],
+   "ate": [
+    "goulash in a bread bowl 🥖",
+    "real hungarian goulash, finally",
+    "the bread bowl goulash is a must"
+   ],
+   "must": [
+    "goulash in a bread bowl!!",
+    "real hungarian food, so cozy",
+    "get the chicken paprikash too"
+   ],
+   "rate": [
+    "10/10 goulash in a bread bowl",
+    "9/10, so cozy and so good",
+    "9/10 real hungarian classics"
+   ]
+  },
+  "crudo": {
+   "cheap": [
+    "pizza slices for €3",
+    "€3 for a big slice!!",
+    "big slices, tiny price"
+   ],
+   "ate": [
+    "needed a pizza break, zero regrets",
+    "new york style slices",
+    "the burrata slice 🤤"
+   ],
+   "must": [
+    "€3 for a big slice!!",
+    "get the one with burrata!!",
+    "perfect late night slice"
+   ],
+   "rate": [
+    "10/10 delicious slices for cheap",
+    "9/10 new york style slices",
+    "10/10 the burrata slice"
+   ]
+  },
+  "market": {
+   "cheap": [
+    "cheap lángos + snacks upstairs",
+    "fresh fruit for a few euros",
+    "grab paprika to take home"
+   ],
+   "ate": [
+    "so much good stuff here!!",
+    "snacks upstairs, souvenirs downstairs",
+    "the most beautiful market hall"
+   ],
+   "must": [
+    "a lot of good stuff!!",
+    "grab paprika to take home",
+    "go upstairs for the food stalls"
+   ],
+   "rate": [
+    "10/10 so much good stuff",
+    "9/10, go early, it gets busy",
+    "10/10 must visit"
+   ]
+  }
+ }
+}
