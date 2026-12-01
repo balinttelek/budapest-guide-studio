@@ -75,8 +75,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .zoom input{flex:1;min-width:0;accent-color:var(--green)}
 .fields{display:flex;flex-direction:column;gap:14px;min-width:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;padding:2px}
-.grid button{aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:var(--bg);position:relative}
-.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.grid button{display:block;width:100%;height:0;padding:0 0 125%;border-radius:8px;overflow:hidden;background:var(--bg);position:relative;min-width:0}
+.grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .grid button[aria-current="true"]{outline:3px solid var(--green);outline-offset:-3px}
 .grid .used::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--mute);box-shadow:0 0 0 2px #fff}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -90,7 +90,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .thumb.add svg{width:20px;height:20px;margin:0 auto 2px}
 .scrim{position:fixed;inset:0;z-index:30;background:rgba(17,17,17,.4);display:flex;align-items:center;justify-content:center;padding:16px}
 .sheet{background:var(--card);border-radius:24px;padding:20px;width:100%;max-width:640px;max-height:84vh;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 64px rgba(0,0,0,.16)}
-.sheet .grid{max-height:none;overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.sheet .grid{max-height:none;overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));align-content:start;grid-auto-rows:max-content;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0}
 .placeitem{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;text-align:left;width:100%}
 .placeitem:hover{background:var(--bg)}
 .placeitem img{width:44px;height:55px;object-fit:cover;border-radius:8px}
@@ -124,7 +124,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
   <section class="card" aria-label="Új slideshow">
     <div>
       <h2 class="h2">Új slideshow</h2>
-      <p class="sub">A 4 éttermünk mindig benne van, mellé 2-3 másik hely. A szövegeket a bevált posztok alapján írja, a képeket a válogatott készletből osztja ki.</p>
+      <p class="sub">Egy lángossal vagy gulyással nyit, utána váltakozva a mi helyeink és egy-két másik hely, két burgeres sosem egymás után. A szövegeket a bevált posztok alapján írja, a képeket a válogatott készletből osztja ki.</p>
     </div>
     <div class="flabel">Téma</div>
     <div class="chips" id="angles"></div>
@@ -196,6 +196,29 @@ button{cursor:pointer;background:none;border:0;padding:0}
 
 <script>
 // ---------------- data ----------------
+// what kind of food each place is: two of the same kind never follow each other
+const KIND = { simons:'burger', buddys:'burger', smashy:'burger', travis:'chicken', langos:'hungarian', mama:'hungarian', crudo:'pizza', market:'market' };
+// the account's own recipe: open with a typical Hungarian non-own spot (lángos / goulash),
+// then our places alternating with one or two other non-own spots, never two burgers in a row
+function planOrder(){
+  const chosen = S.places.filter(k => PLACES[k]);
+  const pool = chosen.length ? chosen : Object.keys(PLACES);
+  const ours = pool.filter(k => PLACES[k].ours), others = pool.filter(k => !PLACES[k].ours);
+  const hung = shuffle(others.filter(k => KIND[k] === 'hungarian'));
+  const first = hung[0] ?? shuffle(others)[0];
+  const rest = shuffle(others.filter(k => k !== first));
+  const extra = rest.slice(0, Math.min(rest.length, ours.length >= 4 ? (Math.random() < .5 ? 1 : 2) : 2));
+  const middle = [...ours, ...extra];
+  let best = null, bestBad = 1e9;
+  for (let t = 0; t < 400; t++){
+    const seq = [first, ...shuffle(middle)].filter(Boolean);
+    let bad = 0; for (let i = 1; i < seq.length; i++) if (KIND[seq[i]] === KIND[seq[i-1]]) bad++;
+    // the two extra non-own spots should not sit next to each other either
+    for (let i = 1; i < seq.length; i++) if (!PLACES[seq[i]].ours && !PLACES[seq[i-1]].ours) bad += .5;
+    if (bad < bestBad){ best = seq; bestBad = bad; if (!bad) break; }
+  }
+  return best;
+}
 const PLACES = {
   simons:{name:"Simon's Burger", ours:true},
   buddys:{name:"Buddy's Burger", ours:true},
@@ -271,13 +294,11 @@ const src = f => 'img/' + f;
 function freshPhoto(pool, avoid = []){ const free = pool.filter(f => !used.has(f) && !avoid.includes(f)); return pick(free.length ? free : pool.filter(f => !avoid.includes(f)).length ? pool.filter(f => !avoid.includes(f)) : pool); }
 
 // ---------------- state ----------------
-let S = { angle: store.get('bgs-angle','cheap'), style: store.get('bgs-style','box'), outro: store.get('bgs-outro', false), slides: [], caption: '', tags: '', sel: 0, places: store.get('bgs-places', ['simons','buddys','smashy','travis','langos','crudo','market']) };
+let S = { angle: store.get('bgs-angle','cheap'), style: store.get('bgs-style','box'), outro: store.get('bgs-outro', false), slides: [], caption: '', tags: '', sel: 0, places: store.get('bgs-places2', ['simons','buddys','smashy','travis','langos','mama','crudo','market']) };
 
 function generate(){
   const A = ANGLES[S.angle];
-  const chosen = S.places.filter(k => PLACES[k]);
-  let order = shuffle(chosen.length ? chosen : Object.keys(PLACES));
-  if (order[0] === 'simons') order = [...order.slice(1), 'simons'];   // open with a punchy spot, not the chain
+  const order = planOrder();
   const coverPool = [...(PHOTOS.parl||[]), ...(PHOTOS.parl||[]), ...(PHOTOS.cover||[])];   // the Parliament / Danube look won most
   const slides = [{ kind:'cover', title: pick(A.hooks), sub: pick(SUBS), photo: freshPhoto(coverPool), pool:'cover', crop:{x:.5,y:.5,z:1} }];
   for (const k of order) slides.push(placeSlide(k));
@@ -384,7 +405,7 @@ function renderControls(){
   const pl = $('#places'); pl.innerHTML = '';
   for (const [k, p] of Object.entries(PLACES)){
     const b = document.createElement('button'); b.className = 'chip'; b.textContent = p.name; b.setAttribute('aria-pressed', String(S.places.includes(k)));
-    b.onclick = () => { S.places = S.places.includes(k) ? S.places.filter(x => x !== k) : [...S.places, k]; store.set('bgs-places', S.places); renderControls(); };
+    b.onclick = () => { S.places = S.places.includes(k) ? S.places.filter(x => x !== k) : [...S.places, k]; store.set('bgs-places2', S.places); renderControls(); };
     pl.append(b);
   }
   document.querySelectorAll('#style .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.style)));
@@ -486,8 +507,8 @@ function openAddPlace(){
   openSheet('Új hely hozzáadása', g => {
     for (const [k, p] of Object.entries(PLACES)){
       const inPost = S.slides.some(x => x.key === k);
-      const b = document.createElement('button'); b.className = 'placeitem';
-      const im = document.createElement('img'); im.alt = ''; im.src = thumbSrc((PHOTOS[k]||[])[0] || ''); b.append(im);
+      const b = document.createElement('button'); b.className = 'placeitem'; b.style.cssText = 'height:auto;padding:8px;display:flex;align-items:center;gap:12px;text-align:left';
+      const im = document.createElement('img'); im.alt = ''; im.style.cssText = 'position:static;width:44px;height:55px'; im.src = thumbSrc((PHOTOS[k]||[])[0] || ''); b.append(im);
       const t = document.createElement('span'); t.innerHTML = `<span style="font-weight:500"></span><br><span class="help"></span>`;
       t.firstElementChild.textContent = p.name; t.lastElementChild.textContent = inPost ? 'már benne van, még egy dia' : `${(PHOTOS[k]||[]).length} kép`;
       b.append(t);
