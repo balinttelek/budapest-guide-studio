@@ -97,12 +97,21 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .placeitem{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;text-align:left;width:100%}
 .placeitem:hover{background:var(--bg)}
 .placeitem img{width:44px;height:55px;object-fit:cover;border-radius:8px}
+.navbar{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);margin:0 -24px;padding:10px 24px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -1px 0 var(--line)}
+.navlbl{font-size:14px;font-weight:500;color:var(--ink-2)}
+.optlist{display:flex;flex-direction:column;overflow-y:auto;min-height:0;flex:1 1 auto;-webkit-overflow-scrolling:touch}
+.opt{display:block;width:100%;text-align:left;padding:12px 10px;border-radius:12px;font-size:15px;line-height:1.35}
+.opt:hover{background:var(--bg)}
+.opt[aria-current="true"]{background:var(--green);color:#fff}
+.optsec{font-size:12px;font-weight:500;color:var(--mute);padding:10px 10px 4px;text-transform:uppercase;letter-spacing:.04em}
 @media (max-width:760px){
   .inp,.ta{font-size:16px}
   .ed{grid-template-columns:minmax(0,1fr)}
   .card{padding:18px}
   .page-title{font-size:24px}
   .stickybar{margin:0 -18px;padding:6px 18px}
+  .navbar{margin:0 -18px;padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px))}
+  .pv canvas{width:min(100%,calc(44vh * .8))!important}
   .pv canvas{width:min(100%,calc(58vh * .8));height:auto;aspect-ratio:4/5;margin:0 auto}
   .zoom{margin-top:6px}
   .fields{gap:10px}
@@ -166,14 +175,19 @@ button{cursor:pointer;background:none;border:0;padding:0}
           </div>
         </div>
         <div><div class="flabel" id="tLbl" style="margin-bottom:6px">Hook</div>
-          <div class="line"><input class="inp" id="tIn" aria-labelledby="tLbl"><button class="btn g sm" id="tRoll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="lbl">Újragenerálás</span></button></div></div>
+          <div class="line"><input class="inp" id="tIn" aria-labelledby="tLbl"><button class="btn g sm" id="tList" aria-label="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="lbl">Lista</span></button><button class="btn g sm" id="tRoll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="lbl">Újragenerálás</span></button></div></div>
         <div id="sWrap"><div class="flabel" id="sLbl" style="margin-bottom:6px">Második sor</div>
-          <div class="line"><input class="inp" id="sIn" aria-labelledby="sLbl" placeholder="(nincs második sor)"><button class="btn g sm" id="sRoll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="lbl">Újragenerálás</span></button></div></div>
+          <div class="line"><input class="inp" id="sIn" aria-labelledby="sLbl" placeholder="(nincs második sor)"><button class="btn g sm" id="sList" aria-label="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="lbl">Lista</span></button><button class="btn g sm" id="sRoll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="lbl">Újragenerálás</span></button></div></div>
         <div class="zoom" style="margin-top:0"><label for="fs">Betűméret</label><input type="range" id="fs" min="0.6" max="1.6" step="0.01"><span id="fsv" class="help" style="width:40px;text-align:right">100%</span><button class="btn g sm" id="fsAll">Mindegyikre</button></div>
         <button class="btn s" id="pickBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Kép cseréje</button>
       </div>
     </div>
 
+    <div class="navbar" id="navbar">
+      <button class="btn s sm" id="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Előző</button>
+      <span class="navlbl" id="navLbl">1 / 1</span>
+      <button class="btn p sm" id="next">Következő<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
     <div><div class="flabel" style="margin-bottom:6px">TikTok leírás</div>
       <div class="line" style="align-items:flex-start"><textarea class="ta" id="cap" aria-label="TikTok leírás"></textarea><button class="btn g sm" id="capRoll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Újragenerálás</button></div></div>
     <div><div class="flabel" style="margin-bottom:6px">Hashtagek</div>
@@ -199,7 +213,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 </div>
 
 <script>
-const BUILD='1796143078';
+const BUILD='1796143436';
 // ---------------- data ----------------
 // what kind of food each place is: two of the same kind never follow each other
 const KIND = { simons:'burger', buddys:'burger', smashy:'burger', travis:'chicken', langos:'hungarian', mama:'hungarian', crudo:'pizza', market:'market' };
@@ -292,6 +306,21 @@ const SUBS = ["save this for later :)","save this for later :))","save this for 
 const OUTROS = ["follow for more budapest spots :))","follow for more budapest food spots :)","follow for more spots in budapest :)"];
 const BASE_TAGS = ["#budapest","#budapestfood","#budapesttravel"];
 
+// ---------------- approved texts (picked in Task Matrix, published as texts.json) ----------------
+function applyTexts(t){
+  if (!t) return;
+  if (t.hooks?.length) ALL_HOOKS.splice(0, ALL_HOOKS.length, ...t.hooks);
+  if (t.subs?.length) SUBS.splice(0, SUBS.length, ...t.subs);
+  if (t.outros?.length) OUTROS.splice(0, OUTROS.length, ...t.outros);
+  for (const [a, caps] of Object.entries(t.caps || {})) if (ANGLES[a] && caps.length) ANGLES[a].caps = caps;
+  for (const [k, by] of Object.entries(t.lines || {})) if (LINES[k]) for (const [a, l] of Object.entries(by)) if (l.length) LINES[k][a] = l;
+  // every angle draws from the whole hook list; rating hooks only go on the rating angle
+  const isRate = h => /rat(ing|ed)|tier list|ranked/.test(h);
+  for (const [a, A] of Object.entries(ANGLES)){ const m = ALL_HOOKS.filter(h => a === 'rate' ? isRate(h) : !isRate(h)); if (m.length) A.hooks = m; }
+}
+// every line written for a place, for the picker list
+const linesFor = k => [...new Set(Object.values(LINES[k] || {}).flat())];
+
 // ---------------- helpers ----------------
 const $ = s => document.querySelector(s);
 const pick = a => a[Math.floor(Math.random()*a.length)];
@@ -352,7 +381,7 @@ function drawPhoto(ctx, img, crop, W, H){
 function fitLines(ctx, text, base, max, weight, z = 1){
   ctx.font = `${weight} ${base}px ${TT}`;
   const w = ctx.measureText(text).width;
-  const size = Math.min(base, base * max / Math.max(1, w)) * z;
+  const size = Math.min(base, base * max * .97 / Math.max(1, w)) * z;   // a hair of slack so rounding never wraps it
   ctx.font = `${weight} ${size}px ${TT}`;
   return wrap(ctx, text, max).map(t => ({ t, size }));
 }
@@ -460,8 +489,12 @@ function renderSel(){
   $('#fs').value = s.ts ?? 1; $('#fsv').textContent = Math.round((s.ts ?? 1)*100) + '%';
   // the cover stays first and the closing slide last; places move between them
   const first = 1, last = S.slides.length - 1 - (S.slides[S.slides.length - 1]?.kind === 'outro' ? 1 : 0);
-  $('#slideActs').hidden = s.kind !== 'place';
+  $('#slideActs').style.visibility = s.kind === 'place' ? '' : 'hidden';
   $('#mvL').disabled = i <= first; $('#mvR').disabled = i >= last;
+  $('#navLbl').textContent = `${i+1} / ${S.slides.length}`;
+  $('#prev').disabled = i <= 0; $('#next').disabled = i >= S.slides.length - 1;
+  $('#tList').hidden = s.kind === 'place';
+  setTouch();
   paint($('#pv'), s, PV());
 }
 function refresh(i){
@@ -475,31 +508,89 @@ $('#tRoll').onclick = () => rollText(S.sel, 'title');
 $('#sRoll').onclick = () => rollText(S.sel, 'sub');
 $('#fs').oninput = e => { const v = +e.target.value; S.slides[S.sel].ts = v; $('#fsv').textContent = Math.round(v*100) + '%'; refresh(S.sel); };
 $('#fsAll').onclick = () => { const v = S.slides[S.sel].ts ?? 1; S.slides.forEach((x, i) => { if (x.kind === S.slides[S.sel].kind || x.kind === 'place' && S.slides[S.sel].kind === 'place') { x.ts = v; refresh(i); } }); $('#status').textContent = 'Betűméret átállítva minden hasonló dián.'; };
-$('#zoom').oninput = e => { S.slides[S.sel].crop.z = +e.target.value; refresh(S.sel); };
+$('#zoom').oninput = e => { S.slides[S.sel].crop.z = +e.target.value; refresh(S.sel); setTouch(); };
 $('#reset').onclick = () => { S.slides[S.sel].crop = {x:.5,y:.5,z:1}; $('#zoom').value = 1; refresh(S.sel); };
 const move = d => { const i = S.sel, j = i + d; [S.slides[i], S.slides[j]] = [S.slides[j], S.slides[i]]; S.sel = j; renderStrip(); renderSel(); };
 $('#mvL').onclick = () => move(-1);
 $('#mvR').onclick = () => move(1);
 $('#del').onclick = () => { S.slides.splice(S.sel, 1); syncCount(); S.sel = Math.max(1, S.sel - 1); renderStrip(); renderSel(); };
 
+// step through the slides from the bar at the bottom, no scrolling up to the strip
+function go(d){
+  const j = S.sel + d; if (j < 0 || j >= S.slides.length) return;
+  S.sel = j; renderSel();
+  const r = $('#pv').getBoundingClientRect(), top = $('#strip').getBoundingClientRect().bottom + 8;
+  if (r.top < top || r.bottom > innerHeight) $('#pv').scrollIntoView({ block:'start', behavior:'smooth' });
+}
+$('#prev').onclick = () => go(-1);
+$('#next').onclick = () => go(1);
+
+// "Lista": every approved option on one sheet, tap one to use it
+function openList(field){
+  const i = S.sel, s = S.slides[i];
+  let secs;
+  if (field === 'title') secs = s.kind === 'cover' ? [['', ALL_HOOKS]] : [['', OUTROS]];
+  else if (s.kind === 'cover') secs = [['', SUBS]];
+  else { const L = LINES[s.key] || {}, cur = S.angle === 'spots' ? null : S.angle;
+    secs = Object.keys(ANGLES).filter(a => L[a]).sort((a, b) => (b === cur) - (a === cur)).map(a => [ANGLES[a].label, L[a]]); }
+  openSheet(field === 'title' ? (s.kind === 'cover' ? 'Hook' : 'Záró sor') : s.kind === 'cover' ? 'Második sor' : PLACES[s.key].name, g => {
+    g.className = 'optlist';
+    for (const [lbl, arr] of secs){
+      if (lbl){ const h = document.createElement('div'); h.className = 'optsec'; h.textContent = lbl; g.append(h); }
+      for (const t of arr){
+        const b = document.createElement('button'); b.className = 'opt';
+        const shown = s.kind === 'cover' && field === 'title' ? fillHook(t, placeCount()) : t;
+        b.textContent = shown; b.setAttribute('aria-current', String((field === 'title' ? s.title : s.sub) === shown));
+        b.onclick = () => {
+          if (field === 'title'){ if (s.kind === 'cover'){ s.tpl = t; s.title = shown; if (/save this/.test(t)) s.sub = ''; } else s.title = t; }
+          else s.sub = t;
+          closeSheet(); refresh(i);
+        };
+        g.append(b);
+      }
+    }
+  });
+}
+$('#tList').onclick = () => openList('title');
+$('#sList').onclick = () => openList('sub');
+
 // drag the photo inside the 4:5 frame
+// a short dead zone so a scroll that starts on the photo does not move it;
+// when the photo can only move sideways, vertical swipes scroll the page as usual
+let overflow = { x:false, y:false };
+async function setTouch(){
+  const s = S.slides[S.sel]; if (!s) return; let img; try { img = await loadImg(src(s.photo)); } catch { return; }
+  const r = 1080 / 1350, ir = img.width / img.height, z = s.crop.z;
+  overflow = { x: ir * z > r + .01 || z > 1.01, y: ir / z < r - .01 || z > 1.01 };
+  $('#pv').style.touchAction = overflow.y ? 'none' : overflow.x ? 'pan-y' : 'auto';
+}
 (() => {
-  const cv = $('#pv'); let last = null;
-  cv.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+  const cv = $('#pv'); let start = null, last = null, moving = false;
+  const DEAD = 12;
+  cv.addEventListener('pointerdown', e => { start = last = [e.clientX, e.clientY]; moving = false; });
   cv.addEventListener('pointermove', async e => {
-    if (!last) return; const s = S.slides[S.sel]; let img; try { img = await loadImg(src(s.photo)); } catch { return; }
+    if (!start) return;
+    if (!moving){
+      const dx = e.clientX - start[0], dy = e.clientY - start[1];
+      if (Math.hypot(dx, dy) < DEAD) return;
+      // vertical swipe on a sideways-only photo belongs to the page
+      if (!overflow.y && Math.abs(dy) > Math.abs(dx)){ start = null; return; }
+      moving = true; last = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch {}
+      return;
+    }
+    const s = S.slides[S.sel]; let img; try { img = await loadImg(src(s.photo)); } catch { return; }
     const r = cv.getBoundingClientRect(), sc = Math.max(r.width / img.width, r.height / img.height) * s.crop.z;
     const ox = img.width*sc - r.width, oy = img.height*sc - r.height, dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY];
     if (ox > 1) s.crop.x = Math.min(1, Math.max(0, s.crop.x - dx / ox));
     if (oy > 1) s.crop.y = Math.min(1, Math.max(0, s.crop.y - dy / oy));
     paint(cv, s, PV());
   });
-  const end = () => { if (last){ last = null; refresh(S.sel); } };
+  const end = () => { const was = moving; start = last = null; moving = false; if (was) refresh(S.sel); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
 })();
 
 // one sheet for both the photo picker and "add a place"
-function openSheet(title, fill, asList){ $('#sheetTitle').textContent = title; const g = $('#grid'); g.innerHTML = ''; g.style.display = asList ? 'flex' : ''; g.style.flexDirection = asList ? 'column' : ''; fill(g); $('#sheet').hidden = false; }
+function openSheet(title, fill, asList){ $('#sheetTitle').textContent = title; const g = $('#grid'); g.innerHTML = ''; g.className = 'grid'; g.style.display = asList ? 'flex' : ''; g.style.flexDirection = asList ? 'column' : ''; fill(g); $('#sheet').hidden = false; }
 function closeSheet(){ $('#sheet').hidden = true; }
 $('#sheetClose').onclick = closeSheet;
 $('#sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
@@ -599,6 +690,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // ---------------- boot ----------------
 (async () => {
   try { PHOTOS = await (await fetch('photos.json')).json(); } catch { $('#status').textContent = 'A képlista nem töltődött be. Frissítsd az oldalt.'; }
+  try { applyTexts(await (await fetch('texts.json?t=' + Date.now(), { cache:'no-store' })).json()); } catch {}
   try { await Promise.all([document.fonts.load(`700 60px 'TikTok Sans'`), document.fonts.load(`600 60px 'TikTok Sans'`)]); } catch {}
   renderControls(); generate();
   try { downloads = await window.claude?.use?.('downloads') ?? null; } catch { downloads = null; }
