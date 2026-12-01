@@ -199,7 +199,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 </div>
 
 <script>
-const BUILD='1796125978';
+const BUILD='1796129714';
 // ---------------- data ----------------
 // what kind of food each place is: two of the same kind never follow each other
 const KIND = { simons:'burger', buddys:'burger', smashy:'burger', travis:'chicken', langos:'hungarian', mama:'hungarian', crudo:'pizza', market:'market' };
@@ -347,21 +347,22 @@ function drawPhoto(ctx, img, crop, W, H){
   const x = (W - dw) * crop.x, y = (H - dh) * crop.y;
   ctx.drawImage(img, x, y, dw, dh);
 }
-// one line if it fits: shrink the font down to 62% of its base size before wrapping
-function fitLines(ctx, text, base, max, weight){
-  let size = base; ctx.font = `${weight} ${size}px ${TT}`;
+// default size = the largest that keeps the line on one row (never above the base size);
+// the font-size slider (z) scales from there, so only z > 100% can push it onto two rows
+function fitLines(ctx, text, base, max, weight, z = 1){
+  ctx.font = `${weight} ${base}px ${TT}`;
   const w = ctx.measureText(text).width;
-  if (w > max) size = Math.max(base * .62, base * max / w);
+  const size = Math.min(base, base * max / Math.max(1, w)) * z;
   ctx.font = `${weight} ${size}px ${TT}`;
   return wrap(ctx, text, max).map(t => ({ t, size }));
 }
 // TikTok's own text tool look: every line on a white rounded box, roomy padding; the second line a bit smaller but not tiny
 function boxText(ctx, s, W, H, k){
-  const z = s.ts ?? 1, rows = [], add = (t, size) => rows.push(...fitLines(ctx, t, size * z, 900*k, 700));
+  const z = s.ts ?? 1, rows = [], add = (t, size) => rows.push(...fitLines(ctx, t, size, 880*k, 700, z));
   const place = s.kind === 'place';
   if (s.title.trim()) add(s.title.trim(), (place ? 62 : 74) * k);
   const nT = rows.length;
-  if (s.sub.trim()) add(s.sub.trim(), (place ? 44 : 48) * k);
+  if (s.sub.trim()) add(s.sub.trim(), Math.min((place ? 44 : 48) * k, (rows[0]?.size ?? 1e9) / (s.ts ?? 1) * .72));
   if (!rows.length) return;
   const lh = r => r.size * 1.42, gap = nT && rows.length > nT ? 14*k : 0;
   const total = rows.reduce((a, r) => a + lh(r), 0) + gap;
@@ -378,9 +379,9 @@ function boxText(ctx, s, W, H, k){
 }
 // TikTok "classic" text: white with a thin black outline, generous line spacing
 function ttText(ctx, s, W, H, k){
-  const z = s.ts ?? 1, lines = [], add = (t, size) => lines.push(...fitLines(ctx, t, size * z, 920*k, 700));
+  const z = s.ts ?? 1, lines = [], add = (t, size) => lines.push(...fitLines(ctx, t, size, 900*k, 700, z));
   if (s.title.trim()) add(s.title.trim(), (s.kind === 'place' ? 64 : 74) * k);
-  if (s.sub.trim()) add(s.sub.trim(), 48 * k);
+  if (s.sub.trim()) add(s.sub.trim(), Math.min(48 * k, (lines[0]?.size ?? 1e9) / (s.ts ?? 1) * .72));
   if (!lines.length) return;
   const lh = l => l.size * 1.34;
   let y = H * (s.kind === 'place' ? .42 : .46) - lines.reduce((a, l) => a + lh(l), 0) / 2;
