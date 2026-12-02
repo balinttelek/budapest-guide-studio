@@ -48,31 +48,47 @@
     "€4 burgers, incredible for the price",
     "fresh smash burgers for €4!!",
     "€4 burgers?? yes please",
-    "cheapest smash burger we found (€4)"
+    "cheapest smash burger we found (€4)",
+    "€4 smash burger, no joke",
+    "a whole meal under €6 with fries",
+    "€4 burgers in the city center??",
+    "you won't find a cheaper smash burger",
+    "best value burger in budapest €4",
+    "if you're on a budget (€4)",
+    "€4 burgers!!"
    ],
    "ate": [
-    "our first smash burger, still thinking about it",
     "the cheese fries is sooo good",
-    "so juicy, crispy edges",
-    "we came back the next day lol"
+    "we came back the next day lol",
+    "perfect after a long day of walking",
+    "was so good we came back the next day lol"
    ],
    "must": [
     "get the cheese fries too!!",
     "fresh burgers for €4",
     "go for the double!!",
-    "right by deák tér, perfect lunch stop"
+    "right by deák tér, perfect lunch stop",
+    "don't skip the cheese fries!!",
+    "right next to deák tér, easy stop",
+    "perfect quick lunch between sights",
+    "try their banana pudding too!!"
    ],
    "rate": [
     "9/10, the cheese fries is sooo good",
     "9/10, €4 burgers and they're actually good",
-    "10/10 for the price"
+    "10/10 for the price",
+    "10/10, €4 and it slaps",
+    "10/10, best cheap burger of the trip",
+    "8.5/10, simple and so good",
+    "10/10 the price is unbeatable"
    ]
   },
   "simons": {
    "cheap": [
     "a lot of free stuff besides the burger, sauces etc.",
     "free sauces with every burger!!",
-    "big burgers, fair prices"
+    "big burgers, fair prices",
+    "you get so much for the price"
    ],
    "ate": [
     "the one the locals swear by",
@@ -94,7 +110,7 @@
    "cheap": [
     "€5 for a smash burger!!",
     "grab and go smash burgers, €5",
-    "tiny spot, €5 smash burgers"
+    "grab and go for €5"
    ],
    "ate": [
     "stand-up burger, zero chairs, all flavor",
@@ -116,21 +132,20 @@
    "cheap": [
     "crispy tenders, €10 gets you a full box",
     "€10 for a full box of tenders",
-    "big box, small price"
+    "budget friendly chicken tenders (€8)",
+    "best value tenders in budapest (€8)",
+    "budget friendly tenders!! (€8)"
    ],
    "ate": [
-    "the crunchiest tenders we found",
     "local raising canes dupe, so good",
-    "crispy tenders to eat while walking"
+    "raising canes vibes in budapest"
    ],
    "must": [
     "local Raising Canes dupe",
-    "you GOTTA try their loaded shakes!!",
-    "get extra sauce, trust me"
+    "you GOTTA try their loaded shakes!!"
    ],
    "rate": [
     "9/10, crispy and juicy tenders",
-    "10/10 the sauce is addictive",
     "9/10, raising canes dupe for real"
    ]
   },
@@ -138,44 +153,53 @@
    "cheap": [
     "only €3!!",
     "cheapest lángos in budapest!! (€3)",
-    "€3 for a huge lángos"
+    "€3 for a huge lángos",
+    "lángos for €3!!",
+    "the best €3 we spent"
    ],
    "ate": [
-    "first lángos ever, so good",
     "fried dough + sour cream + cheese 🤤",
-    "hungarian street food classic"
+    "hungarian street food classic",
+    "traditional hungarian food"
    ],
    "must": [
     "literally the cheapest lángos in budapest!! (€3)",
     "get the cheese + sour cream one!!",
-    "you can't leave budapest without lángos"
+    "you can't leave budapest without lángos",
+    "you can't leave without lángos!!",
+    "try it with garlic on top"
    ],
    "rate": [
     "10/10 for €3",
     "9/10, crispy outside, soft inside",
-    "10/10 hungarian street food"
+    "10/10 hungarian street food",
+    "10/10, best €3 ever",
+    "10/10, must try"
    ]
   },
   "mama": {
    "cheap": [
     "traditional hungarian goulash for €8!",
     "goulash in a bread bowl for €8",
-    "huge portions, fair prices"
+    "€8 for a full bread bowl",
+    "goulash for €8!!"
    ],
    "ate": [
     "goulash in a bread bowl 🥖",
     "real hungarian goulash, finally",
-    "the bread bowl goulash is a must"
+    "the bread bowl goulash is a must",
+    "real hungarian flavours"
    ],
    "must": [
     "goulash in a bread bowl!!",
     "real hungarian food, so cozy",
-    "get the chicken paprikash too"
+    "perfect first hungarian dinner",
+    "the classic hungarian experience"
    ],
    "rate": [
     "10/10 goulash in a bread bowl",
-    "9/10, so cozy and so good",
-    "9/10 real hungarian classics"
+    "10/10, must for first timers",
+    "10/10 cheapest goulash in budapest (€8)"
    ]
   },
   "crudo": {
@@ -196,15 +220,15 @@
    ],
    "rate": [
     "10/10 delicious slices for cheap",
-    "9/10 new york style slices",
-    "10/10 the burrata slice"
+    "0/10 the burrata slice!!",
+    "10/10 the burrata slice!!",
+    "9/10 3€ slices!!"
    ]
   },
   "market": {
    "cheap": [
-    "cheap lángos + snacks upstairs",
     "fresh fruit for a few euros",
-    "grab paprika to take home"
+    "budget souvenirs + snacks"
    ],
    "ate": [
     "so much good stuff here!!",
@@ -212,14 +236,15 @@
     "the most beautiful market hall"
    ],
    "must": [
-    "a lot of good stuff!!",
-    "grab paprika to take home",
-    "go upstairs for the food stalls"
+    "a lot of good stuff!!"
    ],
    "rate": [
     "10/10 so much good stuff",
     "9/10, go early, it gets busy",
-    "10/10 must visit"
+    "10/10 must visit",
+    "9/10, stunning building",
+    "9/10, best souvenirs",
+    "10/10, must visit"
    ]
   }
  }
