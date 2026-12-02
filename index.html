@@ -168,7 +168,6 @@ button{cursor:pointer;background:none;border:0;padding:0}
     </div>
     <div class="flabel">Helyek <span class="help">(ezek kerülnek bele, véletlen sorrendben)</span></div>
     <div class="chips" id="places"></div>
-    <label class="ck"><input type="checkbox" id="outro"> Záró dia („follow for more…”)</label>
     <div class="acts"><button class="btn p" id="gen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Slideshow készítése</button></div>
   </section>
 
@@ -204,9 +203,12 @@ button{cursor:pointer;background:none;border:0;padding:0}
     </div>
 
     <div class="navbar" id="navbar">
-      <button class="btn s sm" id="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Előző</button>
-      <span class="navlbl" id="navLbl">1 / 1</span>
-      <button class="btn p sm" id="next">Következő<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      <div class="line" style="gap:6px">
+        <button class="ib" id="prev" aria-label="Előző dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <span class="navlbl" id="navLbl">1 / 1</span>
+        <button class="ib" id="next" aria-label="Következő dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+      <button class="btn p sm" id="toCap">Tovább: leírás<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
   </section>
   <section class="card" aria-label="Leírás és mentés" id="step3" hidden>
@@ -240,7 +242,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 </div>
 
 <script>
-const BUILD='1796145429';
+const BUILD='1796219439';
 // ---------------- data ----------------
 // what kind of food each place is: two of the same kind never follow each other
 const KIND = { simons:'burger', buddys:'burger', smashy:'burger', travis:'chicken', langos:'hungarian', mama:'hungarian', crudo:'pizza', market:'market' };
@@ -362,7 +364,7 @@ const src = f => 'img/' + f;
 function freshPhoto(pool, avoid = []){ const free = pool.filter(f => !used.has(f) && !avoid.includes(f)); return pick(free.length ? free : pool.filter(f => !avoid.includes(f)).length ? pool.filter(f => !avoid.includes(f)) : pool); }
 
 // ---------------- state ----------------
-let S = { angle: store.get('bgs-angle','cheap'), style: store.get('bgs-style','box'), outro: store.get('bgs-outro', false), slides: [], caption: '', tags: '', sel: 0, places: store.get('bgs-places2', ['simons','buddys','smashy','travis','langos','mama','crudo','market']) };
+let S = { angle: store.get('bgs-angle','cheap'), style: store.get('bgs-style','box'), outro: true, slides: [], caption: '', tags: '', sel: 0, places: store.get('bgs-places2', ['simons','buddys','smashy','travis','langos','mama','crudo','market']) };
 
 function generate(){
   const A = ANGLES[S.angle];
@@ -479,7 +481,6 @@ function renderControls(){
     pl.append(b);
   }
   document.querySelectorAll('#style .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.style)));
-  $('#outro').checked = S.outro;
 }
 function renderStrip(){
   const strip = $('#strip'); strip.innerHTML = '';
@@ -520,8 +521,7 @@ function renderSel(){
   $('#mvL').disabled = i <= first; $('#mvR').disabled = i >= last;
   $('#navLbl').textContent = `${i+1} / ${S.slides.length}`;
   $('#prev').disabled = i <= 0;
-  const lastSl = i >= S.slides.length - 1;
-  $('#next').innerHTML = (lastSl ? 'Tovább: leírás' : 'Következő') + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+  $('#next').disabled = i >= S.slides.length - 1;
   $('#tList').hidden = s.kind === 'place';
   setTouch();
   paint($('#pv'), s, PV());
@@ -552,7 +552,8 @@ function go(d){
   if (r.top < top || r.bottom > innerHeight) $('#pv').scrollIntoView({ block:'start', behavior:'smooth' });
 }
 $('#prev').onclick = () => go(-1);
-$('#next').onclick = () => S.sel >= S.slides.length - 1 ? setStep(3) : go(1);
+$('#next').onclick = () => go(1);
+$('#toCap').onclick = () => setStep(3);
 
 // "Lista": every approved option on one sheet, tap one to use it
 function openList(field){
@@ -668,7 +669,6 @@ $('#copy').onclick = async () => {
 
 // controls
 document.querySelectorAll('#style .chip').forEach(b => b.onclick = () => { S.style = b.dataset.v; store.set('bgs-style', S.style); renderControls(); S.slides.forEach((_, i) => refresh(i)); });
-$('#outro').onchange = e => { S.outro = e.target.checked; store.set('bgs-outro', S.outro); };
 $('#gen').onclick = () => { generate(); setStep(2); };
 
 // three pages: 1 generate, 2 edit the slides, 3 caption + save
