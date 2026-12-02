@@ -82,6 +82,14 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .grid button[aria-current="true"]{outline:3px solid var(--green);outline-offset:-3px}
 .grid .used::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--mute);box-shadow:0 0 0 2px #fff}
+.big{height:56px;padding:0 28px;font-size:17px;width:100%;justify-content:center}
+.rstrip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px;margin-top:12px;scrollbar-width:none}
+.rstrip::-webkit-scrollbar{display:none}
+.rstrip canvas{flex:0 0 auto;width:72%;max-width:340px;height:auto;aspect-ratio:4/5;border-radius:12px;scroll-snap-align:center;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.racts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+.racts .btn{height:52px;font-size:16px}
+#toSave{order:-1}
+.racts .btn{justify-content:center;padding:0 14px;min-width:0;white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .status{font-size:13px;color:var(--ink-2)}
 .fb{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
@@ -150,15 +158,16 @@ button{cursor:pointer;background:none;border:0;padding:0}
   </div>
 
   <nav class="steps" aria-label="Lépések">
-    <button class="step" data-step="1"><span class="n">1</span>Generálás</button>
+    <button class="step" data-step="1"><span class="n">1</span>Slideshow</button>
     <button class="step" data-step="2"><span class="n">2</span>Szerkesztés</button>
     <button class="step" data-step="3"><span class="n">3</span><span class="lbl2">Leírás és mentés</span><span class="lbl3">Mentés</span></button>
   </nav>
   <section class="card" aria-label="Új slideshow" id="step1">
     <div>
       <h2 class="h2">Új slideshow</h2>
-      <p class="sub">Egy lángossal vagy gulyással nyit, utána váltakozva a mi helyeink és egy-két másik hely, két burgeres sosem egymás után. A szövegeket a bevált posztok alapján írja, a képeket a válogatott készletből osztja ki.</p>
+      <p class="sub" id="genSub">Egy gomb, a többit az app intézi: témát, helyeket, képeket és szövegeket választ.</p>
     </div>
+    <div hidden>
     <div class="flabel">Téma</div>
     <div class="chips" id="angles"></div>
     <div class="flabel">Felirat</div>
@@ -168,7 +177,16 @@ button{cursor:pointer;background:none;border:0;padding:0}
     </div>
     <div class="flabel">Helyek <span class="help">(ezek kerülnek bele, véletlen sorrendben)</span></div>
     <div class="chips" id="places"></div>
-    <div class="acts"><button class="btn p" id="gen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Slideshow készítése</button></div>
+    </div>
+    <div id="result" hidden>
+      <div class="line" style="gap:8px;flex-wrap:wrap"><span class="pill" id="rAngle"></span><span class="pill" id="rCount"></span><span class="help">Lapozd oldalra a diákat.</span></div>
+      <div class="rstrip" id="rstrip" role="list"></div>
+      <div class="racts">
+        <button class="btn s" id="toEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Szerkesztés</button>
+        <button class="btn p" id="toSave">Tovább a mentéshez<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+    </div>
+<div class="acts"><button class="btn p big" id="gen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span id="genLbl">Új slideshow</span></button></div>
   </section>
 
   <section class="card" aria-label="Szerkesztő" id="step2" hidden>
@@ -242,7 +260,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 </div>
 
 <script>
-const BUILD='1796219439';
+const BUILD='1796221638';
 // ---------------- data ----------------
 // what kind of food each place is: two of the same kind never follow each other
 const KIND = { simons:'burger', buddys:'burger', smashy:'burger', travis:'chicken', langos:'hungarian', mama:'hungarian', crudo:'pizza', market:'market' };
@@ -669,7 +687,28 @@ $('#copy').onclick = async () => {
 
 // controls
 document.querySelectorAll('#style .chip').forEach(b => b.onclick = () => { S.style = b.dataset.v; store.set('bgs-style', S.style); renderControls(); S.slides.forEach((_, i) => refresh(i)); });
-$('#gen').onclick = () => { generate(); setStep(2); };
+// one button: random topic, places and texts, then the finished slideshow right here
+let lastAngle = store.get('bgs-lastangle', '');
+function randomShow(){
+  const keys = Object.keys(ANGLES).filter(k => k !== lastAngle);
+  S.angle = pick(keys); lastAngle = S.angle; store.set('bgs-lastangle', S.angle);
+  S.style = 'box';
+  const ours = shuffle(Object.keys(PLACES).filter(k => PLACES[k].ours));
+  S.places = [...ours.slice(0, Math.random() < .5 ? 3 : 4), ...Object.keys(PLACES).filter(k => !PLACES[k].ours)];
+  generate(); renderResult();
+}
+function renderResult(){
+  $('#result').hidden = false; $('#genSub').hidden = true;
+  document.querySelectorAll('.step').forEach(b => b.disabled = false);
+  $('#genLbl').textContent = 'Másik slideshow';
+  $('#gen').classList.replace('p', 's');
+  $('#rAngle').textContent = ANGLES[S.angle].label; $('#rCount').textContent = S.slides.length + ' kép';
+  const box = $('#rstrip'); box.innerHTML = ''; box.scrollLeft = 0;
+  S.slides.forEach((s, i) => { const c = document.createElement('canvas'); c.setAttribute('role', 'listitem'); c.setAttribute('aria-label', slideLabel(s, i)); box.append(c); paint(c, s, Math.min(1, 340 * dpr() / 1080)); });
+}
+$('#gen').onclick = () => randomShow();
+$('#toEdit').onclick = () => { S.sel = 0; setStep(2); };
+$('#toSave').onclick = () => setStep(3);
 
 // three pages: 1 generate, 2 edit the slides, 3 caption + save
 let STEP = 1;
@@ -680,6 +719,7 @@ function setStep(n){
   document.querySelectorAll('.step').forEach(b => { const k = +b.dataset.step; b.setAttribute('aria-current', k === n ? 'step' : 'false'); b.disabled = k > 1 && !S.slides.length; });
   if (n === 2) renderSel();
   if (n === 3) renderFinal();
+  if (n === 1 && !$('#result').hidden) renderResult();
   scrollTo({ top: 0 });
 }
 document.querySelectorAll('.step').forEach(b => b.onclick = () => setStep(+b.dataset.step));
@@ -741,10 +781,10 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // ---------------- boot ----------------
 (async () => {
-  try { PHOTOS = await (await fetch('photos.json')).json(); } catch { $('#status').textContent = 'A képlista nem töltődött be. Frissítsd az oldalt.'; }
+  try { PHOTOS = await (await fetch('photos.json?t=' + Date.now(), { cache:'no-store' })).json(); } catch { $('#status').textContent = 'A képlista nem töltődött be. Frissítsd az oldalt.'; }
   try { applyTexts(await (await fetch('texts.json?t=' + Date.now(), { cache:'no-store' })).json()); } catch {}
   try { await Promise.all([document.fonts.load(`700 60px 'TikTok Sans'`), document.fonts.load(`600 60px 'TikTok Sans'`)]); } catch {}
-  renderControls(); generate(); setStep(1);
+  renderControls(); setStep(1);
   try { downloads = await window.claude?.use?.('downloads') ?? null; } catch { downloads = null; }
 })();
 
