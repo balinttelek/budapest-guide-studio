@@ -260,10 +260,10 @@ button{cursor:pointer;background:none;border:0;padding:0}
 </div>
 
 <script>
-const BUILD='1796221638';
+const BUILD='1796389414';
 // ---------------- data ----------------
 // what kind of food each place is: two of the same kind never follow each other
-const KIND = { simons:'burger', buddys:'burger', smashy:'burger', travis:'chicken', langos:'hungarian', mama:'hungarian', crudo:'pizza', market:'market' };
+const KIND = { simons:'burger', buddys:'burger', smashy:'burger', travis:'chicken', langos:'hungarian', chimney:'hungarian', mama:'hungarian', crudo:'pizza', market:'market' };
 // the account's own recipe: open with a typical Hungarian non-own spot (lángos / goulash),
 // then our places alternating with one or two other non-own spots, never two burgers in a row
 function planOrder(){
@@ -291,6 +291,7 @@ const PLACES = {
   smashy:{name:"Smashy", ours:true},
   travis:{name:"Travis' Tenders", ours:true},
   langos:{name:"Best Lángos"},
+  chimney:{name:"Best Chimney Cake"},
   mama:{name:"Mama Goulash"},
   crudo:{name:"Crudo Pizza"},
   market:{name:"Great Market Hall"},
@@ -317,6 +318,10 @@ const LINES = {
     ate:["first lángos ever, so good","fried dough + sour cream + cheese 🤤","hungarian street food classic"],
     must:["literally the cheapest lángos in budapest!! (€3)","get the cheese + sour cream one!!","you can't leave budapest without lángos"],
     rate:["10/10 for €3","9/10, crispy outside, soft inside","10/10 hungarian street food"]},
+  chimney:{cheap:["chimney cake for €3!!","€3 for a warm chimney cake","fresh chimney cake, only €3"],
+    ate:["warm chimney cake straight off the spit 🤤","crispy sugar outside, soft inside","the ice cream chimney cake 🍦"],
+    must:["get the one with ice cream inside!!","you can't leave budapest without a chimney cake","right next to the basilica, perfect walking snack"],
+    rate:["10/10 warm chimney cake for €3","9/10, crispy and sooo fresh","10/10 the ice cream one is a must"]},
   mama:{cheap:["traditional hungarian goulash for €8!","goulash in a bread bowl for €8","huge portions, fair prices"],
     ate:["goulash in a bread bowl 🥖","real hungarian goulash, finally","the bread bowl goulash is a must"],
     must:["goulash in a bread bowl!!","real hungarian food, so cozy","get the chicken paprikash too"],
@@ -382,7 +387,7 @@ const src = f => 'img/' + f;
 function freshPhoto(pool, avoid = []){ const free = pool.filter(f => !used.has(f) && !avoid.includes(f)); return pick(free.length ? free : pool.filter(f => !avoid.includes(f)).length ? pool.filter(f => !avoid.includes(f)) : pool); }
 
 // ---------------- state ----------------
-let S = { angle: store.get('bgs-angle','cheap'), style: store.get('bgs-style','box'), outro: true, slides: [], caption: '', tags: '', sel: 0, places: store.get('bgs-places2', ['simons','buddys','smashy','travis','langos','mama','crudo','market']) };
+let S = { angle: store.get('bgs-angle','cheap'), style: store.get('bgs-style','box'), outro: true, slides: [], caption: '', tags: '', sel: 0, places: store.get('bgs-places2', ['simons','buddys','smashy','travis','langos','chimney','mama','crudo','market']) };
 
 function generate(){
   const A = ANGLES[S.angle];
