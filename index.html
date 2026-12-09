@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Budapest Guide Studio</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;900&family=TikTok+Sans:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;900&family=TikTok+Sans:wght@600;700&family=Anton&display=swap">
 <style>
 /* Task Matrix "Dashboard" design system, copied 1:1: Inter, green primary, pill buttons and chips, white 24px cards on #F5F5F5.
    Layout: page title, the "Új slideshow" card, then the editor card (slide strip, preview left, fields right; stacked on phones). */
@@ -174,6 +174,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
     <div class="chips" id="style">
       <button class="chip" data-v="box" aria-pressed="true">Fehér dobozos felirat</button>
       <button class="chip" data-v="tt" aria-pressed="false">TikTok felirat</button>
+      <button class="chip" data-v="bold" aria-pressed="false">Food spots felirat</button>
     </div>
     <div class="flabel">Helyek <span class="help">(ezek kerülnek bele, véletlen sorrendben)</span></div>
     <div class="chips" id="places"></div>
@@ -215,6 +216,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
           <div class="line"><input class="inp" id="tIn" aria-labelledby="tLbl"><button class="btn g sm" id="tList" aria-label="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="lbl">Lista</span></button><button class="btn g sm" id="tRoll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="lbl">Újragenerálás</span></button></div></div>
         <div id="sWrap"><div class="flabel" id="sLbl" style="margin-bottom:6px">Második sor</div>
           <div class="line"><input class="inp" id="sIn" aria-labelledby="sLbl" placeholder="(nincs második sor)"><button class="btn g sm" id="sList" aria-label="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="lbl">Lista</span></button><button class="btn g sm" id="sRoll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.6 4.9L16.5 9.5l-4.9 1.6L10 16l-1.6-4.9L3.5 9.5l4.9-1.6z"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="lbl">Újragenerálás</span></button></div></div>
+        <div><div class="flabel" style="margin-bottom:6px">Felirat</div>
+          <div class="chips" id="style2"><button class="chip" data-v="box">Fehér dobozos</button><button class="chip" data-v="tt">TikTok</button><button class="chip" data-v="bold">Food spots</button></div></div>
         <div class="zoom" style="margin-top:0"><label for="fs">Betűméret</label><input type="range" id="fs" min="0.6" max="1.6" step="0.01"><span id="fsv" class="help" style="width:40px;text-align:right">100%</span><button class="btn g sm" id="fsAll">Mindegyikre</button></div>
         <button class="btn s" id="pickBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Kép cseréje</button>
       </div>
@@ -473,13 +476,31 @@ function ttText(ctx, s, W, H, k){
     ctx.fillStyle = '#fff'; ctx.fillText(l.t, W/2, ly); y += lh(l);
   }
 }
+// "food spots" look: heavy condensed caps (Anton), white, left aligned, the second line smaller right under it
+const AN = "'Anton', 'Impact', 'Arial Narrow', sans-serif";
+function boldText(ctx, s, W, H, k){
+  const z = s.ts ?? 1, max = 820*k, x0 = 130*k, rows = [];
+  const fit = (text, base) => { ctx.font = `400 ${base}px ${AN}`; const w = ctx.measureText(text).width;
+    const size = Math.min(base, base * max * .97 / Math.max(1, w)) * z; ctx.font = `400 ${size}px ${AN}`;
+    return wrap(ctx, text, max).map(t => ({ t, size })); };
+  if (s.title.trim()) rows.push(...fit(s.title.trim().toUpperCase(), (s.kind === 'place' ? 72 : 84) * k));
+  const nT = rows.length;
+  if (s.sub.trim()) rows.push(...fit(s.sub.trim().toUpperCase(), Math.min(46 * k, (rows[0]?.size ?? 1e9) / z * .55)));
+  if (!rows.length) return;
+  const lh = r => r.size * 1.12, gap = nT && rows.length > nT ? 10*k : 0;
+  let y = H * (s.kind === 'place' ? .2 : .26);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 12*k; ctx.shadowOffsetY = 2*k;
+  rows.forEach((r, i) => { if (i === nT && gap) y += gap;
+    ctx.font = `400 ${r.size}px ${AN}`; ctx.fillStyle = '#fff'; ctx.fillText(r.t, x0, y); y += lh(r); });
+}
 async function paint(canvas, s, scale){
   const W = Math.round(W0*scale), H = Math.round(H0*scale);
   if (canvas.width !== W) { canvas.width = W; canvas.height = H; }
   const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   try { const img = await loadImg(src(s.photo)); drawPhoto(ctx, img, s.crop, W, H); } catch {}
-  ctx.save(); (S.style === 'box' ? boxText : ttText)(ctx, s, W, H, scale); ctx.restore();
+  ctx.save(); ({ box: boxText, tt: ttText, bold: boldText }[S.style] || boxText)(ctx, s, W, H, scale); ctx.restore();
 }
 
 // ---------------- UI ----------------
@@ -503,7 +524,7 @@ function renderControls(){
     b.onclick = () => { S.places = S.places.includes(k) ? S.places.filter(x => x !== k) : [...S.places, k]; store.set('bgs-places2', S.places); renderControls(); };
     pl.append(b);
   }
-  document.querySelectorAll('#style .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.style)));
+  document.querySelectorAll('#style .chip, #style2 .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.style)));
 }
 function renderStrip(){
   const strip = $('#strip'); strip.innerHTML = '';
@@ -691,13 +712,13 @@ $('#copy').onclick = async () => {
 };
 
 // controls
-document.querySelectorAll('#style .chip').forEach(b => b.onclick = () => { S.style = b.dataset.v; store.set('bgs-style', S.style); renderControls(); S.slides.forEach((_, i) => refresh(i)); });
+document.querySelectorAll('#style .chip, #style2 .chip').forEach(b => b.onclick = () => { S.style = b.dataset.v; store.set('bgs-style', S.style); renderControls(); S.slides.forEach((_, i) => refresh(i)); });
 // one button: random topic, places and texts, then the finished slideshow right here
 let lastAngle = store.get('bgs-lastangle', '');
 function randomShow(){
   const keys = Object.keys(ANGLES).filter(k => k !== lastAngle);
   S.angle = pick(keys); lastAngle = S.angle; store.set('bgs-lastangle', S.angle);
-  S.style = 'box';
+  S.style = pick(['box', 'tt', 'bold'].filter(v => v !== S.style));
   const ours = shuffle(Object.keys(PLACES).filter(k => PLACES[k].ours));
   S.places = [...ours.slice(0, Math.random() < .5 ? 3 : 4), ...Object.keys(PLACES).filter(k => !PLACES[k].ours)];
   generate(); renderResult();
@@ -788,7 +809,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 (async () => {
   try { PHOTOS = await (await fetch('photos.json?t=' + Date.now(), { cache:'no-store' })).json(); } catch { $('#status').textContent = 'A képlista nem töltődött be. Frissítsd az oldalt.'; }
   try { applyTexts(await (await fetch('texts.json?t=' + Date.now(), { cache:'no-store' })).json()); } catch {}
-  try { await Promise.all([document.fonts.load(`700 60px 'TikTok Sans'`), document.fonts.load(`600 60px 'TikTok Sans'`)]); } catch {}
+  try { await Promise.all([document.fonts.load(`700 60px 'TikTok Sans'`), document.fonts.load(`600 60px 'TikTok Sans'`), document.fonts.load(`400 60px 'Anton'`)]); } catch {}
   renderControls(); setStep(1);
   try { downloads = await window.claude?.use?.('downloads') ?? null; } catch { downloads = null; }
 })();
